@@ -1,0 +1,10 @@
+.git
+.secrets
+.data
+node_modules
+target
+tools
+dist
+test-results
+playwright-report
+research

@@ -1,0 +1,107 @@
+{
+  "network": "TESTNET",
+  "contract": "CBENEDNWXKX6ROMC4L64OXBUR7CWUYVY7DDIAKDV6BMHD46CEV2NATDM",
+  "verifiedAt": "2026-12-15T15:53:24.202Z",
+  "checks": [
+    "two relatives accumulate exactly",
+    "clinic receives exact 150",
+    "current instalment advances",
+    "proposed topup leaves total unchanged",
+    "approved topup appends and updates total",
+    "pause preserves funding",
+    "cancel makes only unreleased contribution refundable",
+    "refund exact and released money excluded",
+    "claim consumed",
+    "single-stage plan completes"
+  ],
+  "transactions": [
+    {
+      "action": "create",
+      "hash": "65841d1ca3f05998b7fdb2564e3f87950f370aa7835b0805286174c32504373e"
+    },
+    {
+      "action": "accept",
+      "hash": "02e9f6be748d0b6aa200ad586a3f61a3e3ce2d0c5afe83cb638f9ef7fc5f611e"
+    },
+    {
+      "action": "contribute",
+      "hash": "ed192ca27cb0674fc9a4c74d03e18b40a71bbda3a66aed4528b4e3da52d831b4"
+    },
+    {
+      "action": "contribute",
+      "hash": "262e515cab1da6813012979ba393bc3311880bdd838bf46e43814b7afe8ed0c2"
+    },
+    {
+      "action": "confirm",
+      "hash": "8d38e56a0ddbacbcf1d7eb1336716505ae7c96d15b52df6f14b1e1d50dab6c0c"
+    },
+    {
+      "action": "approve",
+      "hash": "7421705fc42931a6be54d03d58014bb249a48654902aaf6334e4ce39393abf0a"
+    },
+    {
+      "action": "release",
+      "hash": "d6adca1fb16cd827ad056e40d1e06b4d22e898af2567eb7bab39c36e3bf7c76a"
+    },
+    {
+      "action": "propose_topup",
+      "hash": "07c08e30959e8a95eeb456b00c0a06cc47e4f61593765ee339e7e5bae585e493"
+    },
+    {
+      "action": "decide_topup",
+      "hash": "65fe841b2b6bfb11bc5fcba6cd461a737a698f70f1e1aa734f35f68375693ab5"
+    },
+    {
+      "action": "contribute",
+      "hash": "dd03eca5a3b91c33eda03dc6f862426baa217bcea449fd758408274cef57188e"
+    },
+    {
+      "action": "pause",
+      "hash": "886f249f5570abd1f2d9094cd2a98501cd516de5ddf509906e75bc67151e8930"
+    },
+    {
+      "action": "respond",
+      "hash": "81b53b77014584bb7564e0a6d78d1f1bc7cf4c978b188a868891f35281adc3c1"
+    },
+    {
+      "action": "resume",
+      "hash": "7b9172885471b84b97696b86dde9e7b705c4f6bcfb9efa32dbbb498275d3e13f"
+    },
+    {
+      "action": "cancel",
+      "hash": "c10bfd1cd8e9698ae4fc04de9448ed7a24fca4b826104995b9b7b6f10c89e517"
+    },
+    {
+      "action": "refund",
+      "hash": "69a1906f911eb8832aecc7644ffef89de293d02549a215499ecba6c96956c2c5"
+    },
+    {
+      "action": "create",
+      "hash": "d68af81d421e2dbdf9212fdc32276544c3bcb8d198c1c5456e474a10eedb014f"
+    },
+    {
+      "action": "accept",
+      "hash": "14e4815079791e97c0f813888255b8fe713155c54e6a08735afd3aa874e93b97"
+    },
+    {
+      "action": "contribute",
+      "hash": "a661e62730a72ef259c4dd7f12a464a67bf387e7f257ae27d7136d17b8352b44"
+    },
+    {
+      "action": "confirm",
+      "hash": "ffa3bd09c46d145a9e396d70006059ae9ebf2d1412cdd4882bbd34955a3e6ddd"
+    },
+    {
+      "action": "approve",
+      "hash": "8883b85c560654e9f876bfdaffff20f6c5c48cb2e19221cce6258691705a5f74"
+    },
+    {
+      "action": "release",
+      "hash": "57fc1daf7b54cc9517b4b9dbe587bd220b80c69d4456f284dd5dabd57c29c4b3"
+    }
+  ],
+  "plans": [
+    "1",
+    "2"
+  ]
+}

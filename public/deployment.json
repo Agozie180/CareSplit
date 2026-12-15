@@ -1,0 +1,33 @@
+{
+  "network": "TESTNET",
+  "version": "0.2.0",
+  "deployTransaction": "69fcd56a06c15128dfbe0813c18e22cbe6bab5ad9e9e31faebba0e9e6e1cade1",
+  "rpc": "https://soroban-testnet.stellar.org",
+  "contract": "CBENEDNWXKX6ROMC4L64OXBUR7CWUYVY7DDIAKDV6BMHD46CEV2NATDM",
+  "token": "CAHGYHQX77SSKDE7MY6QMZO7K3WGN5YQHGFQ4ETFBXT6EKHJCIPLYHDY",
+  "asset": "CAREUSD",
+  "issuer": "GBPDTCQAHKOTYZKIF4THE6TTGWUXREDLO5SG5U7AO52JVLALCHIOFQ3J",
+  "decimals": 7,
+  "testToken": true,
+  "roles": {
+    "organiser": "GBFCBPDHTVQDEWVIUAQNOBFZAPJCWSQKW3RYLPE36JAUWVNJQ2SL3V7M",
+    "clinic": "GDEJDV3I4JW3CMYVPM65AXMLNX7O4JHPYGOFGUG633U767CAKMHJB7A3",
+    "auntie": "GBIPTPL7L2CMEVFB3UK4DZVISYFX3TI77WO4KITPLVGFLC26HPKQPAPO",
+    "uncle": "GCA7F7E3RPMCZULIGSDJUTY6R5HEB4AP67ZVFC47JJ7U4QMJIDCEE4XL"
+  },
+  "seedTransactions": [
+    {
+      "action": "create",
+      "hash": "cb604066de3ec9b8d3f3970ca65aa38620fa35a41e494172bb0e63231998f0f5"
+    }
+  ],
+  "planId": "0",
+  "startLedger": 6265198,
+  "wasmHash": "ff7ed2684167cb0ae75a347c2273e956edc85747d1d71f3afe169e033b837008",
+  "createdAt": "2026-12-15T15:47:23.841Z",
+  "demo": {
+    "nickname": "Mama T",
+    "clinicName": "Orbit Demo Clinic — not a real provider",
+    "invoiceHash": "a0a77ee0b74ccbe4e0a5b7f707bc7fc3c0b125e92d5d908aac89bd410bb50604"
+  }
+}

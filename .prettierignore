@@ -1,0 +1,10 @@
+node_modules
+target
+dist
+.secrets
+tools
+research
+test-results
+playwright-report
+package-lock.json
+public

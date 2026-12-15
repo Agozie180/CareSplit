@@ -1,0 +1,28 @@
+{
+  "network": "TESTNET",
+  "contract": "CBENEDNWXKX6ROMC4L64OXBUR7CWUYVY7DDIAKDV6BMHD46CEV2NATDM",
+  "planId": "16",
+  "account": "GDS7XUNS7KRX2U4Y7A6LYW6MQECJBGWDS6NR3HT3UA6R4ZJDAQ32G2O3",
+  "signedTransactions": [
+    "09207dddc5e8db30204d17624c0daa035be88e993c2958e5c780407d308b28b7",
+    "162efc0ecf5c668600c759187db5ca9bf253a72c5bfadf02046ee88e15f1ecc5",
+    "a2817997a1bdff7298ac581309b412a215a5be8f0f75acafc4a64368c8b3413e"
+  ],
+  "checkedAt": "2026-12-15T18:15:49.679Z",
+  "checks": [
+    "wrong network",
+    "new wallet Friendbot funding",
+    "wallet-signed trustline",
+    "test token faucet",
+    "rejected wallet signature",
+    "wallet-signed contribution",
+    "corrupt optional receipt cache does not hide confirmed payment",
+    "separately signed name publication",
+    "refresh recovery",
+    "fresh browser indexed receipt",
+    "receipt CSV export",
+    "wallet-signed refund",
+    "account plan discovery"
+  ],
+  "wallet": "Test-only Freighter messaging bridge with real signatures; not the installed extension."
+}

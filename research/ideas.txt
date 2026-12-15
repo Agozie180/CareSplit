@@ -1,0 +1,129 @@
+
+Stellar Hacks: Full Orbit | Hackathon | DoraHacks
+Builds
+Hackathons
+ find a team 
+→
+ Log in 
+ Prize Pool 
+10,000  
+USD
+ Prize Pool 
+10,000  
+USD
+ event timeline 
+(UTC)
+14 days left
+ for submission
+Upcoming
+Pre-registration
+2026/12/10 16:00
+Submission
+2026/12/14 16:00
+Deadline
+2026/12/29 20:00
+Virtual
+ Hackathon Tags 
+Blockchain
+Soroban
+Rust
+DeFi
+Payments
+Stablecoins
+AI Agents
+ZK
+Platform technology
+Stellar 
+Soroban 
+Submission Requirements
+GitHub/Gitlab/Bitbucket Link Required 
+Stellar Development Foundation
+Message
+Stellar Hacks: Full Orbit
+ Submit Build 
+Register
+Details
+Builds
+158
+Hackers
+845
+RESOURCES
+IDEAS
+RULES
+Outline
+INSPIRATION  IDEAS
+🟢 Mild — start here, very buildable
+🟡 Medium — a meatier build
+🟠 Spicy — more moving parts
+🔴 Wild — moonshots
+Already built (a lot)
+INSPIRATION & IDEAS
+Need a spark? Here are directions built around what shipped on Stellar in 2026, from mild (a focused build) to wild (a moonshot). 
+These are prompts, not requirements.
+ Build whatever you want.
+🟢 Mild — start here, very buildable
+Price guard.
+ A small contract that reads two or three oracles (Reflector, RedStone, Chainlink), takes the median, and refuses stale or wildly different prices. Every lending app needs one.
+Deposit from any chain.
+ Add a Circle CCTP flow to an app so a user can arrive with USDC from another chain and land on Stellar in one step.
+No seed phrase, no fees.
+ Passkey sign-up with a smart account and sponsored transactions, wired into an app people already use.
+Paid API, your choice of dollar.
+ Put an endpoint behind x402 and settle it in EURC or USDT0 instead of USDC.
+Name it and prove it.
+ Publish a contract to Stellar Registry with a reproducible build, and show a "verified source" badge for it.
+🟡 Medium — a meatier build
+Agent wallet with real limits.
+ A smart account that lets an agent pay over x402 or MPP, but only within a daily budget and only to merchants you approve.
+Checkout for the CLI.
+ A Stellar CLI plugin that pays x402 and MPP endpoints from the command line.
+Put tokenized assets to work.
+ Billions in tokenized funds and treasuries sit on Stellar, and very little of it is used in DeFi. Build a way to borrow against one, or a clean way to exit one, using Blend, Templar, Curve or AXIS.
+Agent payments dashboard.
+ Public trackers don't cover x402 and MPP payments on Stellar yet. Index them and show the numbers.
+Yield router.
+ Move a balance between vaults and lending pools (DeFindex, Blend, Spectra) based on live rates, with clear risk labels.
+🟠 Spicy — more moving parts
+Quantum-safe account.
+ A smart account that verifies ML-DSA signatures, new in Protocol 30.
+Confidential token wallet.
+ A client for the Confidential Tokens library: generate proofs in the browser, track balances, and give an auditor a view key.
+One update, whole fleet.
+ A contract factory that upgrades every instance at once using Protocol 28's shared executables.
+One contract, a million deposit addresses.
+ Use muxed contract addresses to give every user their own deposit address on a single contract.
+🔴 Wild — moonshots
+A market Stellar doesn't have yet.
+ A prediction market, an options venue or a collateral-backed stablecoin, with proper oracle guards.
+Pay per token.
+ Streaming micropayments for AI inference over MPP payment channels, metered by the second or by the token.
+Cross-chain treasury agent.
+ An agent that moves funds between chains over CCTP, LayerZero and Axelar under a spending policy a human sets.
+Already built (a lot)
+These showed up many times in this year's hackathons. They can still win, but originality is judged against what already exists: shielded pools and mixers, x402 paywalls, agent registries and marketplaces, ZK KYC gates, proof-of-reserves demos, and Battleship or poker clones.
+Remember: these are prompts, not requirements.
+ A sharp, working "mild" project beats an unfinished moonshot. If you get stuck, ask in the Stellar Hacks Telegram group: 
+https://t.me/+xbR70co9lYU1YmQx
+FOLLOW US
+About
+Dora Ventures
+Dora Research Blog
+DoraHacks Blog
+Dora Factory
+Resources
+Host a Hackathon
+Binance Live ↗
+YouTube ↗
+Contact us
+Report Issue
+Message
+Telegram ↗
+Discord ↗
+Email ↗
+© 2026 DoraHacks. All rights reserved.
+Code of conduct
+|
+Privacy policy
+|
+Terms of service
+ Share 
