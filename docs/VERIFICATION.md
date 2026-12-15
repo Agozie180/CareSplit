@@ -29,6 +29,7 @@ It did not replace the main deployment.
 | ESLint | Passed after excluding generated reports |
 | Production build | Passed on Node 26.15.0 / npm 12.2.3 |
 | npm audit | 0 known vulnerabilities |
+| Clean lockfile install | `npm ci` in an isolated directory passed, 209 packages installed, 0 known vulnerabilities |
 | Direct Testnet verifier | 10 balance/state assertions across 21 confirmed transactions |
 | Browser suite | 10 passed, 0 failed in one combined run (6.5 minutes), Node 26.15.0 |
 | Narrow mobile accessibility | Passed at 360 px: no horizontal overflow and no axe WCAG A/AA violations in home, shared plan and create form |
@@ -67,7 +68,7 @@ An earlier dispute test switched roles before its response transaction settled. 
 - Independent audit, property fuzzing, malicious token behavior, issuer freeze/clawback recovery, archive restoration or long-term keeper operations.
 - Exhaustive network crash/rebroadcast behavior; unresolved requests remain pending conservatively. Receipt history after RPC retention gaps is visibly incomplete.
 - Docker execution: configuration exists, but the local Docker daemon is unavailable.
-- Public hosting and DoraHacks submission. Local judge setup is the runnable delivery; any later source publication is recorded by its actual repository URL.
+- Public hosting and DoraHacks submission. Local judge setup is the runnable delivery. [Source repository](https://github.com/Agozie180/CareSplit) is public; GitHub CI is configured separately from the checks run on this Windows machine.
 - Passkeys, sponsored fees, CCTP, WhatsApp reminders and a real clinic pilot.
 
 ## Next three improvements

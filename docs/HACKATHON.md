@@ -43,4 +43,4 @@ SDK 28+ requires `stellar contract build`, not a bare WASM cargo build, because 
 
 ## Submission work still external to the local product
 
-Publish this repository to an account you control, supply its real public URL in DoraHacks, register/submit, and optionally record the demo. No public repository or hosted app URL should be claimed until it exists. Local demo signer keys must never be published.
+Source is published at https://github.com/Agozie180/CareSplit. Supply that actual public URL in DoraHacks, register/submit, and optionally record the demo. No hosted app URL exists yet. Local demo signer keys must never be published.

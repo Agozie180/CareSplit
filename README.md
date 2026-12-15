@@ -36,7 +36,7 @@ Public configuration is in [deployment.json](public/deployment.json). Generated 
 - [Seed plan 0 creation](https://stellar.expert/explorer/testnet/tx/cb604066de3ec9b8d3f3970ca65aa38620fa35a41e494172bb0e63231998f0f5)
 - [Direct chain verification](public/verification.json), [wallet integration evidence](public/wallet-verification.json), [verification report](docs/VERIFICATION.md).
 
-The configured asset contract is `CAHGYHQX77SSKDE7MY6QMZO7K3WGN5YQHGFQ4ETFBXT6EKHJCIPLYHDY`. It is CAREUSD, not USDC or dollars. Explorer indexing can lag; hashes and Stellar RPC are authoritative. Testnet resets, expired plans and archived storage can require reseeding or restoration. There is no hosted demo URL or public repository remote yet.
+The configured asset contract is `CAHGYHQX77SSKDE7MY6QMZO7K3WGN5YQHGFQ4ETFBXT6EKHJCIPLYHDY`. It is CAREUSD, not USDC or dollars. Explorer indexing can lag; hashes and Stellar RPC are authoritative. Testnet resets, expired plans and archived storage can require reseeding or restoration. Source: [github.com/Agozie180/CareSplit](https://github.com/Agozie180/CareSplit). There is no publicly hosted app URL; the local judge demo is runnable from this repository.
 
 ## Money rules and state machine
 
@@ -117,4 +117,4 @@ USDC denomination and clinic payout to naira are future work. No real provider p
 2. An installed-wallet usability run plus network interruption/recovery and longer-lived event history.
 3. A verified Nigerian clinic pilot with a lawful stablecoin-to-naira payout partner and explicit privacy responsibilities.
 
-[Hackathon research](docs/HACKATHON.md). Public repository publishing, hosting, DoraHacks registration/submission and a demo video remain external submission work. MIT license; dependencies retain their licenses.
+[Hackathon research](docs/HACKATHON.md). Source is public on GitHub. Hosting, DoraHacks registration/submission and a demo video remain external submission work. MIT license; dependencies retain their licenses.
