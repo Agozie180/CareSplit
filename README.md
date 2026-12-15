@@ -68,6 +68,8 @@ React 19.3.1 / Vite 8.4.4 / TypeScript 6.0.3 provide mobile organiser, contribut
 
 The browser reads plan state directly from Stellar RPC. Node's production HTTP server serves the built app and API. An RPC event indexer persists receipts and its checkpoint in SQLite WAL. Only separately authorised display names are stored alongside receipt hashes; nickname and clinic display name stay in the family link. Browser refresh polls plan state every 15 seconds. API health exposes indexing gaps. Indexed history can be incomplete after RPC retention expires.
 
+Clinic and organiser screens put the current action before the schedule, with guidance for acceptance, approvals and disputes. Payment record opens contribution, clinic payment and refund receipts. Copy receipt includes the amount, fixed clinic address and Testnet transaction link; clinic display names remain unverified. CSV export retains the complete available indexed history.
+
 The local demo signer uses generated identities and an allowlisted action set. Its durable request IDs prevent replay from submitting the same action twice. Signed transaction hashes are persisted before submission; pending status can be recovered after refresh. The wallet path signs in the wallet, and sends transactions directly to Stellar.
 
 Home opens useful plan actions and the seeded plan's real state. Wallet onboarding covers Friendbot XLM, the exact asset trustline and the local test-token faucet. Contribution review shows the destination, amount, funding, rules and due date. Receipts have real explorer links and CSV export. Share uses the clipboard and a WhatsApp-ready URL; it sends no automatic messages.

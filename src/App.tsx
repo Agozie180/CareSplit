@@ -4,6 +4,7 @@ import {
   PendingTransactions,
   PlanDrawer,
   ReceiptExport,
+  PaymentReceipt,
   WalletPanel,
   ServiceStatus,
   Dialog,
@@ -88,6 +89,7 @@ export default function App() {
     inFlight = useRef(false);
   const [receipts, setReceipts] = useState<Receipt[]>([]),
     [refund, setRefund] = useState('0');
+  const [selectedReceipt, setSelectedReceipt] = useState<Receipt | null>(null);
   const [payAmount, setPayAmount] = useState(''),
     [displayName, setDisplayName] = useState(''),
     [paymentConfirm, setPaymentConfirm] = useState(false),
@@ -215,12 +217,13 @@ export default function App() {
         requestId: crypto.randomUUID(),
       });
       const receipt: Receipt = {
-        action: name,
+        action: name === 'release' ? 'released' : name,
         planId: name === 'create' ? String(result.value) : id,
         hash: result.hash,
         at: new Date().toISOString(),
-        amount: data.amount ? String(data.amount) : null,
+        amount: data.amount ? String(data.amount) : name === 'refund' ? refund : null,
         displayName: name === 'contribute' ? displayName || 'Anonymous' : undefined,
+        stage: ['release', 'contribute'].includes(name) ? plan?.current : undefined,
       };
       const key = `caresplit-receipts-${deployment.contract}-${receipt.planId}`;
       const old = cachedReceipts(key);
@@ -498,7 +501,7 @@ export default function App() {
         ) : (
           plan && (
             <>
-              <div className="content-grid">
+              <div className="content-grid" data-view={view}>
                 <div className="primary-column">
                   <section className="card plan-card">
                     <div className="card-topline">
@@ -677,8 +680,22 @@ export default function App() {
                           New plan
                         </button>
                       </div>
-                      <p className="muted">
-                        Only the plan’s organiser wallet can approve payments or cancel this plan.
+                      <p className="next-step">
+                        {terminal
+                          ? 'This plan is closed. Check the payment record below for clinic payments and refunds.'
+                          : state === 'PendingClinic'
+                            ? 'Waiting for the clinic to accept the bill. Family contributions can begin after acceptance.'
+                            : plan.paused
+                              ? plan.responded
+                                ? 'The clinic has responded. Review the response before resuming release.'
+                                : 'Release is paused. The clinic must respond before you can resume.'
+                              : !current?.organiser_ok
+                                ? 'Review this milestone, then approve when you are satisfied. Payment still needs full funding and clinic confirmation.'
+                                : !current.clinic_ok
+                                  ? 'Your approval is recorded. Waiting for clinic confirmation.'
+                                  : remaining > 0n
+                                    ? `Both approvals are recorded. Share the family link to fund the remaining ${money(remaining)} ${asset}.`
+                                    : 'This instalment is ready. Use the release button to pay the clinic.'}
                       </p>
                       {current && <ApprovalList item={current} paused={plan.paused} />}
                       <div className="button-stack">
@@ -744,9 +761,18 @@ export default function App() {
                         <h3>Clinic actions</h3>
                         <span className="pill">Demo provider</span>
                       </div>
-                      <p className="muted">
-                        Review the invoice privately with the family. Acceptance confirms this
-                        schedule and your fixed receiving address.
+                      <p className="next-step">
+                        {terminal
+                          ? 'This plan is closed. Confirmed payments appear in the payment record below.'
+                          : state === 'PendingClinic'
+                            ? 'Check the invoice and schedule with the family, then accept or reject the bill. Acceptance fixes your receiving address.'
+                            : plan.paused
+                              ? plan.responded
+                                ? 'Your response is recorded. Waiting for the organiser to resume release.'
+                                : 'The organiser paused release. Record your response after discussing the issue privately.'
+                              : !current?.clinic_ok
+                                ? 'Confirm the current milestone when it has been met. Payment also needs full funding and organiser approval.'
+                                : 'Your confirmation is recorded. Full funding and organiser approval are still required before payment.'}
                       </p>
                       <div className="clinic-address">
                         <span className="label">Registered clinic wallet</span>
@@ -906,6 +932,23 @@ export default function App() {
                             target="_blank"
                             rel="noreferrer"
                             className="receipt"
+                            aria-haspopup={
+                              ['contribute', 'released', 'refund'].includes(r.action)
+                                ? 'dialog'
+                                : undefined
+                            }
+                            onClick={(event) => {
+                              if (
+                                ['contribute', 'released', 'refund'].includes(r.action) &&
+                                !event.ctrlKey &&
+                                !event.metaKey &&
+                                !event.shiftKey &&
+                                !event.altKey
+                              ) {
+                                event.preventDefault();
+                                setSelectedReceipt(r);
+                              }
+                            }}
                             key={`${r.hash}-${r.action}-${r.stage ?? ''}`}
                           >
                             <div className="receipt-icon">
@@ -915,7 +958,7 @@ export default function App() {
                               <strong>
                                 {r.action === 'contribute'
                                   ? `${r.displayName || 'Anonymous'} contributed ${money(r.amount ?? '0')} ${asset}`
-                                  : r.action === 'released' && r.stage !== undefined
+                                  : r.action === 'released' && r.stage != null
                                     ? `Paid clinic ${money(plan.schedule[r.stage]?.amount)} ${asset} · ${plan.schedule[r.stage]?.label}`
                                     : r.action === 'refund' && r.amount
                                       ? `Refunded ${money(r.amount)} ${asset}`
@@ -923,6 +966,8 @@ export default function App() {
                               </strong>
                               <small>
                                 {new Date(r.at).toLocaleString()} · {short(r.hash)}
+                                {['contribute', 'released', 'refund'].includes(r.action) &&
+                                  ' · View receipt'}
                               </small>
                             </div>
                             <ChevronRight size={17} />
@@ -1222,6 +1267,15 @@ export default function App() {
         <span>Stellar Testnet</span>
         <span>Test tokens only</span>
       </footer>
+      {selectedReceipt && plan && (
+        <PaymentReceipt
+          receipt={selectedReceipt}
+          plan={plan}
+          meta={meta}
+          asset={asset}
+          onClose={() => setSelectedReceipt(null)}
+        />
+      )}
       {paymentConfirm && current && (
         <Dialog title="review-title" onClose={() => setPaymentConfirm(false)} busy={busy}>
           <button

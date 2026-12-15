@@ -13,7 +13,7 @@ The preseeded bill totals 600 CAREUSD in four 150 instalments. It starts awaitin
 3. Switch Demo identity to Uncle Emeka and contribute the remaining 90. The instalment becomes fully funded; release remains blocked.
 4. Open Clinic workspace and Confirm current milestone. Release still needs organiser approval.
 5. Open Organiser workspace and Approve current instalment. Release 150 to clinic becomes available.
-6. Execute release. Check that the next stage is current, 150 is shown paid to the clinic, and Payment record opens a real transaction receipt.
+6. Execute release. Check that the next stage is current and 150 is shown paid to the clinic. In Payment record, open the clinic payment: the receipt shows the amount, milestone, fixed clinic address and transaction hash. Copy receipt copies those details and the real Testnet explorer link.
 7. Copy family link and paste it into another tab. The shared route uses the wallet product by default; it never silently signs as a demo contributor. The WhatsApp link opens a prepared message but sends nothing automatically.
 8. Export receipts to download the plan's indexed transaction history.
 
@@ -23,7 +23,7 @@ In the clinic workspace propose one additional 50 instalment with a due date at 
 
 As organiser, pause release for a dispute. The clinic records a response; the organiser resumes, and both approvals must be given again. The pause transfers no funds.
 
-Contribute 25 to the second step, then cancel as organiser with confirmation. Return to the contributing identity and claim its own 25 refund. The previously released 150 stays with the clinic.
+Contribute 25 to the second step, then cancel as organiser with confirmation. Return to the contributing identity and claim its own 25 refund. Open the refund in Payment record to inspect its amount and transaction. The previously released 150 stays with the clinic.
 
 The one top-up can be rejected instead. Once cancelled, the plan cannot be reopened. Use New plan or rerun seed for another walkthrough.
 

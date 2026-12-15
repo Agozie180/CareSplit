@@ -27,6 +27,16 @@ test('compact workspaces fit mobile and desktop viewports', async ({ page }) => 
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
+      if (view !== 'Family & contributors') {
+        const workspaceTop = await page
+          .locator('.workspace')
+          .first()
+          .evaluate((el) => el.getBoundingClientRect().top);
+        const scheduleTop = await page
+          .locator('.schedule-card')
+          .evaluate((el) => el.getBoundingClientRect().top);
+        expect(workspaceTop).toBeLessThan(scheduleTop);
+      }
       await page.screenshot({
         path: `docs/screenshots/${size}-${view.split(' ')[0].toLowerCase()}.png`,
         fullPage: true,

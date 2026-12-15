@@ -412,6 +412,43 @@ summary {
 .secondary-column {
   min-width: 0;
 }
+.primary-column {
+  display: flex;
+  flex-direction: column;
+}
+.primary-column > .topup-review {
+  order: 1;
+}
+.primary-column > .workspace {
+  order: 2;
+}
+.primary-column > .schedule-card {
+  order: 3;
+}
+.primary-column > .receipts {
+  order: 4;
+}
+.next-step {
+  border-left: 2px solid var(--green);
+  padding-left: 12px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.payment-receipt .receipt-value {
+  margin: 20px 0 12px;
+  font-size: 28px;
+  font-weight: 650;
+  color: var(--green);
+}
+.receipt-value span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.payment-receipt dd {
+  overflow-wrap: anywhere;
+}
 .secondary-column {
   border-left: 1px solid var(--border);
   padding-left: 24px;
@@ -1519,11 +1556,19 @@ body:has(dialog[open]) {
   .contribution-card {
     order: 2;
   }
-  .workspace,
-  .topup-review {
+  .primary-column > .workspace,
+  .primary-column > .topup-review {
     order: 3;
   }
-  .schedule-card {
+  .content-grid[data-view='organiser'] .workspace,
+  .content-grid[data-view='clinic'] .workspace {
+    order: 2;
+  }
+  .content-grid[data-view='organiser'] .contribution-card,
+  .content-grid[data-view='clinic'] .contribution-card {
+    order: 3;
+  }
+  .primary-column > .schedule-card {
     order: 4;
   }
   .share-card {
@@ -1532,7 +1577,7 @@ body:has(dialog[open]) {
   .rules-card {
     order: 6;
   }
-  .receipts {
+  .primary-column > .receipts {
     order: 7;
   }
   .demo-details {

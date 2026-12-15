@@ -501,6 +501,96 @@ export function PendingTransactions({ onRecovered }: { onRecovered: () => void }
     </section>
   );
 }
+export function PaymentReceipt({
+  receipt,
+  plan,
+  meta,
+  asset,
+  onClose,
+}: {
+  receipt: Receipt;
+  plan: Plan;
+  meta: Metadata;
+  asset: string;
+  onClose: () => void;
+}) {
+  const [copyStatus, setCopyStatus] = useState('');
+  const item = receipt.stage != null ? plan.schedule[receipt.stage] : undefined;
+  const payout = receipt.action === 'released';
+  const title = payout
+    ? 'Clinic payment receipt'
+    : receipt.action === 'refund'
+      ? 'Refund receipt'
+      : 'Contribution receipt';
+  const amount = payout ? item?.amount : receipt.amount;
+  const fields = [
+    ['Plan', `#${receipt.planId}`],
+    ['Clinic display name', meta.clinicName],
+    ['Fixed clinic address', plan.clinic],
+    ...(item ? [['Milestone', item.label]] : []),
+    ['Recorded', new Date(receipt.at).toLocaleString()],
+    ...(receipt.ledger ? [['Ledger', String(receipt.ledger)]] : []),
+    ['Transaction', receipt.hash],
+  ];
+  async function copyReceipt() {
+    try {
+      await navigator.clipboard.writeText(
+        [
+          `CareSplit · ${title} · Stellar Testnet`,
+          amount != null ? `${money(amount)} ${asset} test tokens` : 'Amount unavailable',
+          ...fields.map(([label, value]) => `${label}: ${value}`),
+          explorer(receipt.hash),
+          'No real money. Clinic display name is family-provided and unverified.',
+        ].join('\n'),
+      );
+      setCopyStatus('Receipt copied.');
+    } catch {
+      setCopyStatus('Copy unavailable. Select the receipt text or open the transaction below.');
+    }
+  }
+  return (
+    <Dialog title="receipt-title" className="payment-receipt" onClose={onClose}>
+      <button className="modal-close" aria-label="Close receipt" onClick={onClose}>
+        <X />
+      </button>
+      <span className="eyebrow">Transaction confirmed · Stellar Testnet</span>
+      <h2 id="receipt-title">{title}</h2>
+      <p className="receipt-value">
+        {amount != null ? money(amount) : 'Unavailable'} <span>{asset} test tokens</span>
+      </p>
+      <p>
+        {payout
+          ? 'This instalment was paid to the fixed clinic address. Released funds cannot be refunded through CareSplit.'
+          : receipt.action === 'refund'
+            ? 'Unreleased funds were returned to the contributor who claimed them.'
+            : 'This contribution funded an instalment. It is separate from payment to the clinic.'}
+      </p>
+      <dl>
+        {fields.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="helper">
+        No real money. Clinic display name is family-provided and unverified.
+      </p>
+      <div className="button-row">
+        <button className="btn primary" onClick={() => void copyReceipt()}>
+          <Copy size={15} />
+          Copy receipt
+        </button>
+        <a className="btn" href={explorer(receipt.hash)} target="_blank" rel="noreferrer">
+          View transaction
+          <ArrowRight size={15} />
+        </a>
+      </div>
+      {copyStatus && <p role="status">{copyStatus}</p>}
+    </Dialog>
+  );
+}
+
 export function ReceiptExport({
   plan,
   meta,

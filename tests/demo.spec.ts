@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
 test.describe.configure({ mode: 'serial' });
 let createdId: string;
 test('mobile organiser creates real testnet plan, copy-link writes clipboard', async ({ page }) => {
@@ -74,6 +75,26 @@ test('clinic accepts, two contributors fund, both approve, exact release advance
   await expect(page.getByRole('button', { name: 'Organiser workspace', exact: true })).toBeEnabled({
     timeout: 90000,
   });
+  const payoutReceipt = page
+    .locator('.receipt')
+    .filter({ hasText: 'Paid clinic 150.00 CAREUSD · Deposit' });
+  await payoutReceipt.click();
+  await expect(page.getByRole('dialog')).toContainText('Clinic payment receipt');
+  await expect(page.getByRole('dialog')).toContainText('fixed clinic address');
+  await page.getByRole('button', { name: 'Copy receipt' }).click();
+  await expect(page.getByRole('dialog').getByRole('status')).toContainText('Receipt copied');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+    'CareSplit · Clinic payment receipt',
+  );
+  const { violations } = await new AxeBuilder({ page })
+    .include('dialog')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(violations).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: 'docs/screenshots/mobile-payment-receipt.png' });
+  await page.getByRole('button', { name: 'Close receipt' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.screenshot({ path: 'docs/screenshots/mobile-released.png', fullPage: true });
 });
 test('demo signature rejection leaves funding unchanged; cancel and exact refund through UI', async ({
@@ -110,6 +131,14 @@ test('demo signature rejection leaves funding unchanged; cancel and exact refund
     timeout: 90000,
   });
   await expect(page.getByText('0.00 held for care', { exact: false })).toBeVisible();
+  await page.locator('.receipt').filter({ hasText: 'Refunded 25.00 CAREUSD' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Refund receipt');
+  await expect(page.getByRole('dialog').locator('.receipt-value')).toContainText('25.00');
+  await expect(
+    page.getByRole('dialog').getByRole('link', { name: 'View transaction' }),
+  ).toHaveAttribute('href', /https:\/\/stellar.expert\/explorer\/testnet\/tx\/[a-f0-9]{64}$/);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 test('desktop and missing-wallet error', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1050 });
@@ -172,7 +201,9 @@ test('clinic proposes topup, organiser sees new total, dispute response and behi
     page.getByRole('status').filter({ hasText: 'Confirmed on Stellar Testnet' }),
   ).toBeVisible({ timeout: 90000 });
   await page.getByRole('button', { name: 'Organiser workspace', exact: true }).click();
-  await expect(page.getByText('The clinic has responded.', { exact: false })).toBeVisible();
+  await expect(page.locator('.workspace .next-step')).toHaveText(
+    'The clinic has responded. Review the response before resuming release.',
+  );
   await expect(page.getByRole('button', { name: 'Resume after clinic response' })).toBeEnabled();
   await page.getByRole('button', { name: 'Resume after clinic response' }).click();
   await expect(page.getByRole('button', { name: 'Resume after clinic response' })).toHaveCount(0, {
