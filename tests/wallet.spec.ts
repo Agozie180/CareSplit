@@ -82,7 +82,9 @@ test('production wallet route: onboarding, rejected signature, payment, reload r
   await expect(page.getByRole('alert')).toContainText('Wrong network');
   wrongNetwork = false;
   await page.getByRole('button', { name: 'Connect wallet', exact: true }).click();
-  await expect(page.getByRole('dialog')).toContainText('Ready to fund care.');
+  await expect(
+    page.getByRole('dialog').getByRole('heading', { name: 'Wallet', exact: true }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Get free test XLM' }).click();
   await expect(page.getByRole('button', { name: 'Add CAREUSD trustline' })).toBeEnabled({
     timeout: 60000,

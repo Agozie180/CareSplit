@@ -65,7 +65,7 @@ export default function Home() {
         <div className="home-heading">
           <div>
             <h1>Care plans</h1>
-            <p>Organise a clinic bill or help fund the next instalment.</p>
+            <p>Create a plan or open a family link.</p>
           </div>
           <a className="btn primary" href="/?new=1">
             <Plus size={17} />
@@ -170,7 +170,7 @@ export default function Home() {
           <Heart size={18} />
           CareSplit.
         </a>
-        <span>Built for families. Verifiable on Stellar.</span>
+        <span>Stellar Testnet</span>
         <a
           href="https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail"
           target="_blank"

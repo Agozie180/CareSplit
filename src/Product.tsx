@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, Copy, Download, RefreshCw, ShieldCheck, Wallet, X } from 'lucide-react';
+import { ArrowRight, Check, Copy, Download, RefreshCw, Wallet, X } from 'lucide-react';
 import {
   accountStatus,
   addAssetTrustline,
@@ -168,7 +168,7 @@ export function WalletPanel({
         <X />
       </button>
       <span className="eyebrow">YOUR ACCOUNT · STELLAR TESTNET</span>
-      <h2 id="wallet-title">Ready to fund care.</h2>
+      <h2 id="wallet-title">Wallet</h2>
       <div className="wallet-address">
         <Wallet size={19} />
         <code>{address}</code>
@@ -342,8 +342,7 @@ export function PlanDrawer({
       <button className="modal-close" aria-label="Close my plans" onClick={onClose}>
         <X />
       </button>
-      <span className="eyebrow">YOUR CARE CIRCLE</span>
-      <h2 id="plans-title">Plans you’re part of.</h2>
+      <h2 id="plans-title">My plans</h2>
       <p className="helper">
         Your wallet’s plans and contributions, read from contract events. Nicknames stay in your
         family’s share link. Discovery checks the latest 200 indexed plans; older plans can be
@@ -445,6 +444,10 @@ export function PendingTransactions({ onRecovered }: { onRecovered: () => void }
     };
   }, [check]);
   if (!payments.length) return null;
+  const visiblePayments = [
+    ...payments.filter((p) => p.status === 'submitted'),
+    ...payments.filter((p) => p.status !== 'submitted').slice(-1),
+  ];
   return (
     <section className="transaction-recovery" aria-label="Transaction recovery">
       <div className="section-heading">
@@ -454,7 +457,7 @@ export function PendingTransactions({ onRecovered }: { onRecovered: () => void }
           Check again
         </button>
       </div>
-      {payments.map((p) => (
+      {visiblePayments.map((p) => (
         <div className="recovery-row" key={p.hash}>
           <span className={`pill ${p.status === 'submitted' ? 'warning' : ''}`}>
             {p.status === 'submitted'
@@ -576,12 +579,8 @@ export function DemoGuide({
     { label: 'Release & receipt', done: released > 0, view: 'organiser' as const },
   ];
   return (
-    <section className="demo-guide">
-      <div>
-        <ShieldCheck size={18} />
-        <strong>Judge walkthrough</strong>
-        <span>Real testnet transfers · 4 people · one agreed step</span>
-      </div>
+    <details className="demo-guide">
+      <summary>Demo steps</summary>
       <ol>
         {steps.map((s, i) => (
           <li key={s.label}>
@@ -596,6 +595,6 @@ export function DemoGuide({
           </li>
         ))}
       </ol>
-    </section>
+    </details>
   );
 }

@@ -18,7 +18,6 @@ import {
   ChevronRight,
   Copy,
   Heart,
-  Link2,
   LockKeyhole,
   Plus,
   RefreshCw,
@@ -338,15 +337,9 @@ export default function App() {
             if (!inFlight.current) void refresh();
           }}
         />
-        <div className="eyebrow">A LITTLE FROM EACH OF US. A WAY FORWARD.</div>
         <div className="page-heading">
-          <div>
-            <h1>Care is a family thing.</h1>
-            <p>Fund each step together. Keep every payment accountable.</p>
-          </div>
-          <span className="secure-note">
-            <ShieldCheck size={19} /> Protected by agreed release rules
-          </span>
+          <h1>{creating ? 'New care plan' : 'Care plan'}</h1>
+          {id && !creating && <span className="muted">#{id.padStart(3, '0')}</span>}
         </div>
         <nav className="tabs" aria-label="CareSplit role">
           {(['family', 'organiser', 'clinic'] as View[]).map((v) => (
@@ -354,26 +347,24 @@ export default function App() {
               key={v}
               disabled={busy}
               aria-pressed={view === v}
+              aria-label={
+                v === 'family'
+                  ? 'Family & contributors'
+                  : v === 'organiser'
+                    ? 'Organiser workspace'
+                    : 'Clinic workspace'
+              }
               className={view === v ? 'active' : ''}
               onClick={() => switchView(v)}
             >
-              {v === 'family'
-                ? 'Family & contributors'
-                : v === 'organiser'
-                  ? 'Organiser workspace'
-                  : 'Clinic workspace'}
+              {v === 'family' ? 'Family' : v === 'organiser' ? 'Organiser' : 'Clinic'}
               {view === v && <span />}
             </button>
           ))}
         </nav>
         <div className="demo-toolbar">
           <div>
-            <strong>{mode === 'demo' ? 'Try the working demo' : 'Your testnet wallet'}</strong>
-            <span>
-              {mode === 'demo'
-                ? 'Each action uses a real testnet signature.'
-                : 'Your wallet signs every action.'}
-            </span>
+            <strong>{mode === 'demo' ? 'Demo account' : 'Testnet wallet'}</strong>
           </div>
           <div className="demo-controls">
             {mode === 'demo' ? (
@@ -473,7 +464,7 @@ export default function App() {
             <span>{notice}</span>
           </div>
         )}
-        {loading && !plan && (
+        {loading && !plan && !creating && (
           <div className="empty">
             <RefreshCw className="spin" /> Reading the plan from Stellar Testnet…
           </div>
@@ -529,10 +520,6 @@ export default function App() {
                       </span>
                     </div>
                     <div className="patient">
-                      <div className="avatar">
-                        {meta.nickname.slice(0, 1).toUpperCase()}
-                        <Heart size={14} />
-                      </div>
                       <div>
                         <h2>{meta.nickname}’s care fund</h2>
                         <p>{meta.clinicName}</p>
@@ -591,7 +578,7 @@ export default function App() {
                   <section className="card schedule-card">
                     <div className="section-heading">
                       <h3>The care schedule</h3>
-                      <span className="muted">One step at a time</span>
+                      <span className="muted">{plan.schedule.length} instalments</span>
                     </div>
                     <div className="schedule">
                       {plan.schedule.map((x, i) => {
@@ -680,7 +667,7 @@ export default function App() {
                   {view === 'organiser' && (
                     <section className="card workspace">
                       <div className="section-heading">
-                        <h3>Your next decisions</h3>
+                        <h3>Organiser actions</h3>
                         <button
                           className="text-button"
                           disabled={busy}
@@ -953,12 +940,7 @@ export default function App() {
                 <aside className="secondary-column">
                   <section className="card contribution-card">
                     <div className="contribute-heading">
-                      <span className="icon-circle">
-                        <Heart size={20} />
-                      </span>
-                      <span className="eyebrow">
-                        {view === 'family' ? 'BE PART OF THE NEXT STEP' : 'CURRENT INSTALMENT'}
-                      </span>
+                      <span className="label">Current instalment</span>
                     </div>
                     <h3>
                       {current
@@ -1139,17 +1121,12 @@ export default function App() {
                     )}
                   </section>
                   <section className="rules-card">
-                    <div>
-                      <ShieldCheck size={20} />
-                      <h3>A clear agreement. Every time.</h3>
-                    </div>
-                    <h4>When does the clinic get paid?</h4>
+                    <h3>Payment rules</h3>
                     <p>
                       Only when this instalment is fully funded, the clinic confirms the milestone,
                       and the organiser approves. Then anyone can send the agreed payment to the
                       fixed clinic address.
                     </p>
-                    <h4>What if care plans change?</h4>
                     <p>
                       If the plan is cancelled or expires, contributors can each claim their own
                       unreleased money. Money already paid to the clinic cannot be refunded here.
@@ -1160,27 +1137,33 @@ export default function App() {
                     </p>
                   </section>
                   <section className="card share-card">
-                    <span className="icon-circle">
-                      <Link2 size={19} />
-                    </span>
-                    <h3>A link can bring everyone together.</h3>
-                    <p className="muted">Share this care plan with your family.</p>
-                    <div className="share-link" title={shareUrl()}>
-                      {shareUrl()}
+                    <h3>Share plan</h3>
+                    <input
+                      className="share-link"
+                      aria-label="Family link"
+                      readOnly
+                      value={shareUrl()}
+                      onFocus={(e) => e.currentTarget.select()}
+                    />
+                    <div className="share-actions">
+                      <button
+                        className="btn"
+                        aria-label="Copy family link"
+                        onClick={() => void copy()}
+                      >
+                        <Copy size={16} />
+                        Copy family link
+                      </button>
+                      <a
+                        className="whatsapp"
+                        target="_blank"
+                        rel="noreferrer"
+                        href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
+                      >
+                        WhatsApp
+                        <ArrowRight size={15} />
+                      </a>
                     </div>
-                    <button className="btn wide" onClick={() => void copy()}>
-                      <Copy size={16} />
-                      Copy family link
-                    </button>
-                    <a
-                      className="whatsapp"
-                      target="_blank"
-                      rel="noreferrer"
-                      href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
-                    >
-                      Share on WhatsApp
-                      <ArrowRight size={15} />
-                    </a>
                   </section>
                   {mode === 'demo' && (
                     <details className="demo-details">
@@ -1206,9 +1189,7 @@ export default function App() {
                 </aside>
               </div>
               <section className="onchain-note">
-                <ShieldCheck size={20} />
                 <div>
-                  <strong>Verifiable by design.</strong>
                   <p>
                     Contract{' '}
                     <a
@@ -1238,8 +1219,8 @@ export default function App() {
           <Heart size={18} />
           CareSplit.
         </a>
-        <span>Care, together. One funded step at a time.</span>
-        <span>Built on Stellar · Full Orbit 2026</span>
+        <span>Stellar Testnet</span>
+        <span>Test tokens only</span>
       </footer>
       {paymentConfirm && current && (
         <Dialog title="review-title" onClose={() => setPaymentConfirm(false)} busy={busy}>
@@ -1252,7 +1233,7 @@ export default function App() {
             <X />
           </button>
           <span className="eyebrow">REVIEW BEFORE YOU CONTRIBUTE</span>
-          <h2 id="review-title">A little help. A clear purpose.</h2>
+          <h2 id="review-title">Review contribution</h2>
           <dl>
             <div>
               <dt>Clinic</dt>
@@ -1419,7 +1400,6 @@ function CreateForm({
     <section className="card create-form">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">START WITH AN AGREEMENT</span>
           <h2>Create a care plan</h2>
         </div>
         <button

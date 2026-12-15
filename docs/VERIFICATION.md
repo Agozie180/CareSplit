@@ -31,13 +31,13 @@ It did not replace the main deployment.
 | npm audit | 0 known vulnerabilities |
 | Clean lockfile install | `npm ci` in an isolated directory passed, 209 packages installed, 0 known vulnerabilities |
 | Direct Testnet verifier | 10 balance/state assertions across 21 confirmed transactions |
-| Browser suite | 10 passed, 0 failed in one combined run (6.5 minutes), Node 26.15.0 |
+| Browser suite | 11 passed, 0 failed in one combined run (5.7 minutes), Node 26.15.0, after the compact UI revision |
 | Narrow mobile accessibility | Passed at 360 px: no horizontal overflow and no axe WCAG A/AA violations in home, shared plan and create form |
 | Keyboard dialogs | Focus and Escape dismissal passed |
 | Invoice check | Matching and nonmatching references verified locally |
-| Desktop layout | 1440 x 1050 overflow check passed |
+| Compact layout | Family, organiser, clinic and create screens fit 390 x 844 and 1440 x 1000 viewports without horizontal overflow; current instalment starts in the first viewport; demo guide starts collapsed |
 | Copy family link | Actual clipboard contents verified |
-| Wallet integration | Separate complete rerun passed after home assertion update |
+| Wallet integration | Passed in the combined 11-test run using real Testnet signatures through a test-only bridge |
 | Service restart | Receipt history/checkpoint survives restart; signing disabled mode rejects demo actions |
 
 Contract coverage includes sum/schedule validation, preacceptance block, wrong actor and required authorisation, partial accumulation, zero/overpayment rejection, current-only funding, all release gates, exact payout and stage advance, stale transaction index guards, double release prevention, cancellation, one-time exact own refunds, unauthorised refund rejection, released funds excluded, expiry, top-up approval/rejection/order, dispute response/resume, events, transfer rollback, overflow, completion and cross-plan isolation.
@@ -50,9 +50,9 @@ The top-up flow proposes 50, displays a 650 total for approval, appends the stag
 
 The wallet route uses a test-only Freighter messaging bridge with real testnet signatures. It covers wrong network, a new Friendbot account, classic trustline signing, test-token faucet, rejected signature, contribution despite a corrupt optional receipt cache, separate display-name message signature, reload recovery, a fresh browser's indexed receipt, CSV export, refund and plan discovery. **The installed wallet extension UI has not been tested.**
 
-[Direct chain evidence](../public/verification.json), [wallet evidence](../public/wallet-verification.json), and [browser evidence](../public/browser-verification.json) contain real public hashes. The final browser run used plans 13 and 14 for the main/demo flows and plan 16 for wallet integration. Browser evidence records 18 confirmed transactions and their contract events. Generated accounts are ephemeral test identities; no private keys are included.
+[Direct chain evidence](../public/verification.json), [wallet evidence](../public/wallet-verification.json), and [browser evidence](../public/browser-verification.json) contain real public hashes. The final combined browser run used plans 17 and 18 for the main/demo flows and plan 20 for wallet integration. Browser evidence records 18 confirmed transactions and their contract events. Generated accounts are ephemeral test identities; no private keys are included.
 
-[Home](screenshots/home.png), [pending](screenshots/mobile-pending.png), [released](screenshots/mobile-released.png), and [desktop](screenshots/desktop.png) screenshots show actual rendered states. Mobile screenshots were inspected for text fit and layout.
+[Home](screenshots/home.png), [pending](screenshots/mobile-pending.png), [released](screenshots/mobile-released.png), and [desktop](screenshots/desktop.png) screenshots show actual rendered states. The compact revision uses system fonts, smaller headings, plain divided sections and a collapsed walkthrough. [Mobile family](screenshots/mobile-family.png), [mobile create](screenshots/mobile-create.png) and [desktop clinic](screenshots/desktop-clinic.png) screenshots were inspected for text fit and layout. No contract behavior changed during this visual revision; the 32 native contract results above are from the earlier dependency-upgrade run.
 
 ## Failures investigated
 
@@ -68,7 +68,7 @@ An earlier dispute test switched roles before its response transaction settled. 
 - Independent audit, property fuzzing, malicious token behavior, issuer freeze/clawback recovery, archive restoration or long-term keeper operations.
 - Exhaustive network crash/rebroadcast behavior; unresolved requests remain pending conservatively. Receipt history after RPC retention gaps is visibly incomplete.
 - Docker execution: configuration exists, but the local Docker daemon is unavailable.
-- Public hosting and DoraHacks submission. Local judge setup is the runnable delivery. [Source repository](https://github.com/Agozie180/CareSplit) is public; GitHub CI is configured separately from the checks run on this Windows machine.
+- Public hosting and DoraHacks submission. Local judge setup is the runnable delivery. [Source repository](https://github.com/Agozie180/CareSplit) is private at the owner's request; GitHub CI is configured separately from the checks run on this Windows machine.
 - Passkeys, sponsored fees, CCTP, WhatsApp reminders and a real clinic pilot.
 
 ## Next three improvements

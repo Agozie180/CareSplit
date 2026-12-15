@@ -1,14 +1,14 @@
 {
   "network": "TESTNET",
   "contract": "CBENEDNWXKX6ROMC4L64OXBUR7CWUYVY7DDIAKDV6BMHD46CEV2NATDM",
-  "planId": "16",
-  "account": "GDS7XUNS7KRX2U4Y7A6LYW6MQECJBGWDS6NR3HT3UA6R4ZJDAQ32G2O3",
+  "planId": "20",
+  "account": "GBOXHLDS5HNNP24RXWQJSWZP66M3AJHIPCQRYDWCVO7PQ5VURVK6PYZG",
   "signedTransactions": [
-    "09207dddc5e8db30204d17624c0daa035be88e993c2958e5c780407d308b28b7",
-    "162efc0ecf5c668600c759187db5ca9bf253a72c5bfadf02046ee88e15f1ecc5",
-    "a2817997a1bdff7298ac581309b412a215a5be8f0f75acafc4a64368c8b3413e"
+    "6b62186523bd7eae93db3bdfd6f1b1d290c030714e4de9d9142327b807d13e84",
+    "0b2d7298a37182cc1cfa04856686e505dacddf15dc1baddd22c4594ddfe9cec7",
+    "57cbe9112db79e5bf87fc902d7f23e40356c66d5a5867cac49a65af65640abdc"
   ],
-  "checkedAt": "2026-12-15T18:15:49.679Z",
+  "checkedAt": "2026-12-15T18:45:06.487Z",
   "checks": [
     "wrong network",
     "new wallet Friendbot funding",

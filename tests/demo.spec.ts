@@ -4,7 +4,7 @@ test.describe.configure({ mode: 'serial' });
 let createdId: string;
 test('mobile organiser creates real testnet plan, copy-link writes clipboard', async ({ page }) => {
   await page.goto('/?demo=1');
-  await expect(page.getByRole('heading', { name: 'Care is a family thing.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Care plan', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'The care schedule' })).toBeVisible({
     timeout: 45000,
   });
@@ -71,6 +71,9 @@ test('clinic accepts, two contributors fund, both approve, exact release advance
     timeout: 90000,
   });
   await expect(page.getByText('150.00 paid to clinic', { exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Organiser workspace', exact: true })).toBeEnabled({
+    timeout: 90000,
+  });
   await page.screenshot({ path: 'docs/screenshots/mobile-released.png', fullPage: true });
 });
 test('demo signature rejection leaves funding unchanged; cancel and exact refund through UI', async ({
@@ -186,7 +189,11 @@ test('clinic proposes topup, organiser sees new total, dispute response and behi
   const events = [];
   for (const id of plans) {
     const history = await (await request.get(`/api/receipts?id=${id}`)).json();
-    events.push(...history.map((event: Record<string, unknown>) => Object.fromEntries(Object.entries(event).filter(([key])=>key!=='displayName'))));
+    events.push(
+      ...history.map((event: Record<string, unknown>) =>
+        Object.fromEntries(Object.entries(event).filter(([key]) => key !== 'displayName')),
+      ),
+    );
   }
   writeFileSync(
     'public/browser-verification.json',

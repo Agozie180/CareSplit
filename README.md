@@ -117,4 +117,4 @@ USDC denomination and clinic payout to naira are future work. No real provider p
 2. An installed-wallet usability run plus network interruption/recovery and longer-lived event history.
 3. A verified Nigerian clinic pilot with a lawful stablecoin-to-naira payout partner and explicit privacy responsibilities.
 
-[Hackathon research](docs/HACKATHON.md). Source is public on GitHub. Hosting, DoraHacks registration/submission and a demo video remain external submission work. MIT license; dependencies retain their licenses.
+[Hackathon research](docs/HACKATHON.md). The GitHub repository is private at the owner's request. Hosting, DoraHacks registration/submission and a demo video remain external submission work. MIT license; dependencies retain their licenses.
