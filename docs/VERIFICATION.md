@@ -1,6 +1,8 @@
 # Verification report
 
-Verified on December 15, 2026. All network writes use Stellar Testnet. No mainnet transaction was submitted.
+Updated December 16, 2026. All network writes use Stellar Testnet. No mainnet transaction was submitted.
+
+December 16 visual and developer-verification update: the app uses bundled Geist fonts, a pale green palette, dark actions, a bill illustration using live demo state and a sidebar workspace. The new `verify:local` command passed TypeScript, lint, production build and five offline checks. `verify:deployment` passed 16 read-only Testnet checks, including byte identity between deployed and bundled WASM, the configured token and the seed bill. A deliberately altered checksum was rejected with nonzero exit. Follow [Developer verification](DEVELOPER-VERIFICATION.md) to reproduce these checks; local reports are saved in `.data/review/`.
 
 ## Deployment
 
@@ -29,9 +31,11 @@ It did not replace the main deployment.
 | ESLint | Passed after excluding generated reports |
 | Production build | Passed on Node 26.15.0 / npm 12.2.3 |
 | npm audit | 0 known vulnerabilities |
-| Clean lockfile install | `npm ci` in an isolated directory passed, 209 packages installed, 0 known vulnerabilities |
+| Clean lockfile install | Final package/lock files copied into an isolated directory; `npm ci --ignore-scripts` installed 210 packages, audited 211 and reported 0 vulnerabilities; separate audit also passed |
 | Direct Testnet verifier | 10 balance/state assertions across 21 confirmed transactions |
-| Browser suite | 11 passed, 0 failed in one combined run (6.8 minutes), Node 26.15.0, after the receipt and role-workspace revision |
+| Browser suite | 11 passed, 0 failed in one combined run (4.4 minutes), Node 26.15.0, after the visual revision and semver patch |
+| Read-only deployment verifier | 16 passed; deployed/bundled WASM byte identity, token and seed schedule checked against official Testnet RPC |
+| Offline artifact verifier | 5 passed; altered-checksum negative check failed as expected |
 | Narrow mobile accessibility | Passed at 360 px: no horizontal overflow and no axe WCAG A/AA violations in home, shared plan and create form |
 | Keyboard dialogs | Focus and Escape dismissal passed |
 | Invoice check | Matching and nonmatching references verified locally |
@@ -55,7 +59,7 @@ The wallet route uses a test-only Freighter messaging bridge with real testnet s
 
 [Direct chain evidence](../public/verification.json), [wallet evidence](../public/wallet-verification.json), and [browser evidence](../public/browser-verification.json) contain real public hashes. Browser evidence records confirmed transactions and their contract events; the current plan IDs and verification times are included in each JSON file. Generated accounts are ephemeral test identities; no private keys are included.
 
-[Home](screenshots/home.png), [pending](screenshots/mobile-pending.png), [released](screenshots/mobile-released.png), and [desktop](screenshots/desktop.png) screenshots show actual rendered states. The compact revision uses system fonts, smaller headings, plain divided sections and a collapsed walkthrough. [Mobile family](screenshots/mobile-family.png), [mobile create](screenshots/mobile-create.png) and [desktop clinic](screenshots/desktop-clinic.png) screenshots were inspected for text fit and layout. No contract behavior changed during this visual revision; the 32 native contract results above are from the earlier dependency-upgrade run.
+[Home](screenshots/home.png), [pending](screenshots/mobile-pending.png), [released](screenshots/mobile-released.png), and [desktop](screenshots/desktop.png) screenshots show actual rendered states. The visual revision uses self-hosted Geist fonts, a pale background, dark actions, live bill cards and a sidebar that becomes tabs on mobile. [Mobile home](screenshots/mobile-home.png) and [desktop family](screenshots/desktop-family.png) were inspected after the combined run; layout tests also cover organiser, clinic and create screens. No contract behavior changed during this visual revision; the 32 native contract results above are from the earlier dependency-upgrade run.
 
 The [mobile clinic payment receipt](screenshots/mobile-payment-receipt.png) shows the actual confirmed payout used in the receipt checks. It was inspected at 390 x 844; the dialog supports scrolling and its copy and explorer actions remain available.
 
@@ -66,6 +70,8 @@ The previous ten-test run had eight passes and two failures. One wallet assertio
 An earlier dispute test switched roles before its response transaction settled. Role switches now remain locked during submission; the corrected isolated dispute run passed. Historical failed attempts are not presented as successful suite runs.
 
 The first receipt/workspace revision run passed 10 of 11 tests. Its dispute assertion matched two paragraphs after new guidance was added, so Playwright rejected the ambiguous locator. The assertion now targets the state guidance directly; no contract or transaction failure was involved.
+
+The first December 16 visual suite passed 10 of 11 tests; the wallet test still expected the former home heading. Updating that assertion and rebuilding with the patched semver dependency produced the complete 11-pass run reported above.
 
 ## Not tested or delivered
 

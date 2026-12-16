@@ -4,6 +4,8 @@ Families fund a clinic-confirmed bill together, one agreed instalment at a time.
 
 Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail). Stellar Testnet only. CAREUSD is an unbacked test asset with no cash value. The demo clinic is not a real provider.
 
+For independent source, artifact and Testnet checks, follow [Developer verification](docs/DEVELOPER-VERIFICATION.md). `npm run verify:local` checks source/build and the bundled artifact; `npm run verify:deployment` inspects the deployed WASM and seed plan without a signer.
+
 ## Nigeria context
 
 Families often assemble care money from savings, borrowing and relatives under time pressure. Deposits and growing bills leave families and clinics uncertain whether the next stage is funded. CareSplit coordinates contributions and approvals; it cannot verify treatment delivery or guarantee care.

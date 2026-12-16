@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Plus, Heart, Link2, ShieldCheck, Wallet } from 'lucide-react';
+import {
+  ArrowRight,
+  Heart,
+  Link2,
+  ShieldCheck,
+  Wallet,
+  Users,
+  LockKeyhole,
+  Check,
+} from 'lucide-react';
 import { api, connect, friendly, short, getPlan, money } from './lib';
 import type { Deployment, Plan } from './lib';
 import { PlanDrawer, WalletPanel } from './Product';
@@ -62,22 +71,100 @@ export default function Home() {
         </div>
       </header>
       <main className="home">
-        <div className="home-heading">
-          <div>
-            <h1>Care plans</h1>
-            <p>Create a plan or open a family link.</p>
+        <section className="care-hero">
+          <div className="hero-copy">
+            <div className="hero-eyebrow">
+              <span /> Family-funded care · Stellar
+            </div>
+            <h1>
+              Fund care.
+              <br />
+              <em>One step at a time.</em>
+            </h1>
+            <p>
+              A clinic-confirmed bill. A shared family link. Pay each instalment together, with
+              everyone clear on when money reaches the clinic.
+            </p>
+            <div className="hero-actions">
+              <a className="btn primary" href="/?new=1">
+                Create a care plan
+                <ArrowRight size={17} />
+              </a>
+              <a className="text-button" href="#care-demo">
+                Explore the demo
+                <ArrowRight size={15} />
+              </a>
+            </div>
+            <div className="hero-network">
+              <span className="status-dot" />
+              <Wallet size={13} /> Stellar Testnet <span>Test tokens only</span>
+            </div>
           </div>
-          <a className="btn primary" href="/?new=1">
-            <Plus size={17} />
-            Create a care plan
-          </a>
-        </div>
+          <div className="care-visual" aria-label="Live demo bill and current instalment">
+            <div className="care-orbit" />
+            <div className="bill-visual">
+              <span className="mono-label">DEMO CARE BILL</span>
+              <strong>{d?.demo.nickname || 'Demo family'}’s care plan</strong>
+              <p>{d?.demo.clinicName || 'Demo clinic · not a real provider'}</p>
+              {preview ? (
+                preview.schedule.slice(0, 4).map((step, i) => (
+                  <div key={i}>
+                    <span>{step.label}</span>
+                    <b>{money(step.amount)}</b>
+                  </div>
+                ))
+              ) : (
+                <p>{previewError || 'Reading the live testnet schedule…'}</p>
+              )}
+              <small>{d?.asset || 'CAREUSD'} · no cash value</small>
+            </div>
+            <div className="step-visual">
+              <span className="step-seal">
+                <ShieldCheck size={24} />
+              </span>
+              <span className="mono-label">CURRENT INSTALMENT</span>
+              <strong>
+                {preview?.schedule[preview.current]?.label ||
+                  (preview ? 'Plan complete' : 'Loading…')}
+              </strong>
+              <p>
+                {preview
+                  ? `${money(preview.schedule[preview.current]?.funded)} funded`
+                  : 'Live state from Stellar Testnet'}
+              </p>
+              <span className="visual-rule">Full funding + both approvals</span>
+            </div>
+          </div>
+        </section>
+        <section className="care-signals" aria-label="How CareSplit works">
+          <article>
+            <Users size={20} />
+            <div>
+              <strong>Fund together</strong>
+              <p>Relatives contribute to the current instalment through one family link.</p>
+            </div>
+          </article>
+          <article>
+            <Check size={20} />
+            <div>
+              <strong>Release by agreement</strong>
+              <p>Full funding, clinic confirmation and organiser approval are all required.</p>
+            </div>
+          </article>
+          <article>
+            <LockKeyhole size={20} />
+            <div>
+              <strong>Reclaim unreleased funds</strong>
+              <p>Each contributor claims their own refund if the plan is cancelled or expires.</p>
+            </div>
+          </article>
+        </section>
         {error && (
           <div className="alert error" role="alert">
             {error}
           </div>
         )}
-        <section className="home-open">
+        <section className="home-open" id="find-plan">
           <div>
             <Link2 size={22} />
             <div>
@@ -107,7 +194,7 @@ export default function Home() {
           </form>
         </section>
         {d && (
-          <section className="home-preview">
+          <section className="home-preview" id="care-demo">
             <div className="section-heading">
               <span className="eyebrow">DEMO PLAN / {d.planId.padStart(3, '0')}</span>
               <a className="text-button" href={`/?plan=${d.planId}`}>
@@ -164,6 +251,48 @@ export default function Home() {
             </p>
           </div>
         </section>
+        <details className="developer-checks">
+          <summary>Developer verification</summary>
+          <p>
+            Inspect the deployed contract and reproduce the checks from source. The repository is
+            private; reviewers need access.
+          </p>
+          <code>
+            npm ci
+            <br />
+            npm run verify:local
+            <br />
+            npm run verify:deployment
+          </code>
+          <div>
+            <a
+              href="https://github.com/Agozie180/CareSplit/blob/main/docs/DEVELOPER-VERIFICATION.md"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Verification guide
+              <ArrowRight size={14} />
+            </a>
+            {d && (
+              <a
+                href={`https://stellar.expert/explorer/testnet/contract/${d.contract}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Testnet contract
+                <ArrowRight size={14} />
+              </a>
+            )}
+            <a href="/deployment-verification.json" target="_blank" rel="noreferrer">
+              Recorded deployment checks
+              <ArrowRight size={14} />
+            </a>
+          </div>
+          <p>
+            Live verification reads RPC and compares deployed WASM bytes. Recorded evidence is
+            dated; rerun the commands to check current state.
+          </p>
+        </details>
       </main>
       <footer>
         <a className="brand" href="/">

@@ -77,7 +77,7 @@ test('production wallet route: onboarding, rejected signature, payment, reload r
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Care plans', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Fund care. One step at a time.' })).toBeVisible();
   await page.getByRole('button', { name: 'Connect wallet', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Wrong network');
   wrongNetwork = false;

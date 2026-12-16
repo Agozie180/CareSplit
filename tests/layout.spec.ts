@@ -16,7 +16,7 @@ test('compact workspaces fit mobile and desktop viewports', async ({ page }) => 
     });
     await expect(page.getByRole('heading', { name: 'Care plan', exact: true })).toHaveCSS(
       'font-size',
-      size === 'mobile' ? '21px' : '23px',
+      '21px',
     );
     expect(
       await page.locator('.contribution-card').evaluate((el) => el.getBoundingClientRect().top),

@@ -329,7 +329,7 @@ export default function App() {
           </button>
         </div>
       </header>
-      <main>
+      <main className="care-workspace">
         {!online && (
           <div className="alert error" role="alert">
             You’re offline. Showing the last read state. Reconnect before submitting a payment.
@@ -343,921 +343,958 @@ export default function App() {
         <div className="page-heading">
           <h1>{creating ? 'New care plan' : 'Care plan'}</h1>
           {id && !creating && <span className="muted">#{id.padStart(3, '0')}</span>}
+          {plan && !creating && !terminal && (
+            <ol className="care-track" aria-label="Current instalment progress">
+              {[
+                ['Accepted', state !== 'PendingClinic'],
+                ['Funded', remaining === 0n || state === 'Completed'],
+                ['Clinic', !!current?.clinic_ok || state === 'Completed'],
+                ['Organiser', !!current?.organiser_ok || state === 'Completed'],
+              ].map(([label, done], i) => (
+                <li key={String(label)} className={done ? 'done' : ''}>
+                  <i>{done ? <Check size={11} /> : i + 1}</i>
+                  {label}
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
-        <nav className="tabs" aria-label="CareSplit role">
-          {(['family', 'organiser', 'clinic'] as View[]).map((v) => (
-            <button
-              key={v}
-              disabled={busy}
-              aria-pressed={view === v}
-              aria-label={
-                v === 'family'
-                  ? 'Family & contributors'
-                  : v === 'organiser'
-                    ? 'Organiser workspace'
-                    : 'Clinic workspace'
-              }
-              className={view === v ? 'active' : ''}
-              onClick={() => switchView(v)}
-            >
-              {v === 'family' ? 'Family' : v === 'organiser' ? 'Organiser' : 'Clinic'}
-              {view === v && <span />}
-            </button>
-          ))}
-        </nav>
-        <div className="demo-toolbar">
-          <div>
-            <strong>{mode === 'demo' ? 'Demo account' : 'Testnet wallet'}</strong>
-          </div>
-          <div className="demo-controls">
-            {mode === 'demo' ? (
-              <label className="sr-only-label">
-                Demo identity
-                <select
-                  aria-label="Demo identity"
-                  value={role}
-                  onChange={(e) => setRole(e.target.value as Role)}
-                  disabled={busy}
+        <div className="workspace-frame">
+          <nav className="tabs" aria-label="CareSplit role">
+            <span className="workspace-label">WORKSPACE</span>
+            {(['family', 'organiser', 'clinic'] as View[]).map((v) => (
+              <button
+                key={v}
+                disabled={busy}
+                aria-pressed={view === v}
+                aria-label={
+                  v === 'family'
+                    ? 'Family & contributors'
+                    : v === 'organiser'
+                      ? 'Organiser workspace'
+                      : 'Clinic workspace'
+                }
+                className={view === v ? 'active' : ''}
+                onClick={() => switchView(v)}
+              >
+                {v === 'family' ? 'Family' : v === 'organiser' ? 'Organiser' : 'Clinic'}
+                {view === v && <span />}
+              </button>
+            ))}
+            <div className="workspace-privacy">
+              <LockKeyhole size={18} />
+              <strong>Agreed release rules</strong>
+              <p>Full funding and both approvals. No medical records on-chain.</p>
+            </div>
+          </nav>
+          <div className="workspace-main">
+            <div className="demo-toolbar">
+              <div>
+                <strong>{mode === 'demo' ? 'Demo account' : 'Testnet wallet'}</strong>
+              </div>
+              <div className="demo-controls">
+                {mode === 'demo' ? (
+                  <label className="sr-only-label">
+                    Demo identity
+                    <select
+                      aria-label="Demo identity"
+                      value={role}
+                      onChange={(e) => setRole(e.target.value as Role)}
+                      disabled={busy}
+                    >
+                      {Object.entries(roleNames).map(([k, v]) => (
+                        <option value={k} key={k}>
+                          {v}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : (
+                  demoEnabled && (
+                    <button
+                      className="text-button"
+                      onClick={() => {
+                        setMode('demo');
+                        const url = new URL(location.href);
+                        url.searchParams.set('demo', '1');
+                        history.replaceState(null, '', url);
+                      }}
+                    >
+                      Start judge walkthrough
+                    </button>
+                  )
+                )}
+                <button
+                  aria-label="Refresh plan"
+                  className="icon-button"
+                  onClick={() => void refresh()}
+                  disabled={loading || busy}
                 >
-                  {Object.entries(roleNames).map(([k, v]) => (
-                    <option value={k} key={k}>
-                      {v}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : (
-              demoEnabled && (
+                  <RefreshCw size={17} className={loading ? 'spin' : ''} />
+                </button>
+              </div>
+            </div>
+            {mode === 'demo' && plan && (
+              <DemoGuide
+                busy={busy}
+                state={state}
+                funded={remaining === 0n}
+                clinic={!!current?.clinic_ok}
+                organiser={!!current?.organiser_ok}
+                released={plan.current}
+                onStep={switchView}
+              />
+            )}
+            <div className="product-actions">
+              <span>
+                <span className={`status-dot ${!online ? 'offline' : ''}`} />
+                {loading
+                  ? 'Checking latest state…'
+                  : lastRead
+                    ? `Updated ${new Date(lastRead).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · refreshes automatically`
+                    : 'Reading testnet'}
+              </span>
+              <div>
                 <button
                   className="text-button"
+                  disabled={busy}
                   onClick={() => {
-                    setMode('demo');
-                    const url = new URL(location.href);
-                    url.searchParams.set('demo', '1');
-                    history.replaceState(null, '', url);
+                    setView('organiser');
+                    setRole('organiser');
+                    setCreating(true);
                   }}
                 >
-                  Start judge walkthrough
+                  Create care plan
+                  <Plus size={14} />
                 </button>
-              )
+                <button
+                  className="text-button"
+                  onClick={() => (address ? setPlansOpen(true) : void connectWallet())}
+                >
+                  Find my plans
+                  <ArrowRight size={14} />
+                </button>
+              </div>
+            </div>
+            {error && !paymentConfirm && !cancelConfirm && (
+              <div className="alert error" role="alert">
+                <span>{error}</span>
+                <button aria-label="Dismiss error" onClick={() => setError('')}>
+                  <X size={17} />
+                </button>
+              </div>
             )}
-            <button
-              aria-label="Refresh plan"
-              className="icon-button"
-              onClick={() => void refresh()}
-              disabled={loading || busy}
-            >
-              <RefreshCw size={17} className={loading ? 'spin' : ''} />
-            </button>
-          </div>
-        </div>
-        {mode === 'demo' && plan && (
-          <DemoGuide
-            busy={busy}
-            state={state}
-            funded={remaining === 0n}
-            clinic={!!current?.clinic_ok}
-            organiser={!!current?.organiser_ok}
-            released={plan.current}
-            onStep={switchView}
-          />
-        )}
-        <div className="product-actions">
-          <span>
-            <span className={`status-dot ${!online ? 'offline' : ''}`} />
-            {loading
-              ? 'Checking latest state…'
-              : lastRead
-                ? `Updated ${new Date(lastRead).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · refreshes automatically`
-                : 'Reading testnet'}
-          </span>
-          <div>
-            <button
-              className="text-button"
-              disabled={busy}
-              onClick={() => {
-                setView('organiser');
-                setRole('organiser');
-                setCreating(true);
-              }}
-            >
-              Create care plan
-              <Plus size={14} />
-            </button>
-            <button
-              className="text-button"
-              onClick={() => (address ? setPlansOpen(true) : void connectWallet())}
-            >
-              Find my plans
-              <ArrowRight size={14} />
-            </button>
-          </div>
-        </div>
-        {error && !paymentConfirm && !cancelConfirm && (
-          <div className="alert error" role="alert">
-            <span>{error}</span>
-            <button aria-label="Dismiss error" onClick={() => setError('')}>
-              <X size={17} />
-            </button>
-          </div>
-        )}
-        {notice && (
-          <div className="alert success" role="status">
-            <CheckCircle2 size={18} />
-            <span>{notice}</span>
-          </div>
-        )}
-        {loading && !plan && !creating && (
-          <div className="empty">
-            <RefreshCw className="spin" /> Reading the plan from Stellar Testnet…
-          </div>
-        )}
-        {creating && deployment ? (
-          <CreateForm
-            key={mode}
-            demo={mode === 'demo'}
-            deployment={deployment}
-            busy={busy}
-            onClose={() => setCreating(false)}
-            onSubmit={async (data, metadata) => {
-              const next = await run('create', data);
-              if (next) {
-                ++refreshVersion.current;
-                setPlan(null);
-                setRefund('0');
-                setReceipts([]);
-                setMeta(metadata);
-                setId(next);
-                setCreating(false);
-                const url = new URL(location.href);
-                url.searchParams.set('plan', next);
-                url.searchParams.set('nickname', metadata.nickname);
-                url.searchParams.set('clinic', metadata.clinicName);
-                url.searchParams.delete('new');
-                history.replaceState(null, '', url);
-              }
-            }}
-          />
-        ) : (
-          plan && (
-            <>
-              <div className="content-grid" data-view={view}>
-                <div className="primary-column">
-                  <section className="card plan-card">
-                    <div className="card-topline">
-                      <span className="eyebrow">
-                        CARE PLAN <span className="muted">/ {id.padStart(3, '0')}</span>
-                      </span>
-                      <span className={`pill ${behind || plan.paused ? 'warning' : ''}`}>
-                        {expired && !['Completed', 'Cancelled'].includes(state)
-                          ? 'Expired'
-                          : plan.paused && !terminal
-                            ? 'Release paused'
-                            : behind
-                              ? 'Behind schedule'
-                              : state === 'PendingClinic'
-                                ? 'Awaiting clinic'
-                                : state === 'Active'
-                                  ? 'Plan active'
-                                  : state}
-                      </span>
-                    </div>
-                    <div className="patient">
-                      <div>
-                        <h2>{meta.nickname}’s care fund</h2>
-                        <p>{meta.clinicName}</p>
-                      </div>
-                    </div>
-                    <div className="verified-line">
-                      <ShieldCheck size={15} />
-                      {state === 'PendingClinic'
-                        ? 'Clinic confirmation is needed before funding.'
-                        : state === 'Cancelled' || state === 'Expired'
-                          ? 'This plan is closed. Check your own unreleased refund below.'
-                          : 'Bill accepted by the registered clinic wallet.'}
-                    </div>
-                    <p className="helper">
-                      Family-provided names. Check the fixed clinic address before paying.{' '}
-                      <code>{plan.clinic}</code>
-                    </p>
-                    <div className="total-row">
-                      <div>
-                        <span className="label">Agreed care bill</span>
-                        <div className="big-money">
-                          {money(plan.total)} <span>{asset}</span>
+            {notice && (
+              <div className="alert success" role="status">
+                <CheckCircle2 size={18} />
+                <span>{notice}</span>
+              </div>
+            )}
+            {loading && !plan && !creating && (
+              <div className="empty">
+                <RefreshCw className="spin" /> Reading the plan from Stellar Testnet…
+              </div>
+            )}
+            {creating && deployment ? (
+              <CreateForm
+                key={mode}
+                demo={mode === 'demo'}
+                deployment={deployment}
+                busy={busy}
+                onClose={() => setCreating(false)}
+                onSubmit={async (data, metadata) => {
+                  const next = await run('create', data);
+                  if (next) {
+                    ++refreshVersion.current;
+                    setPlan(null);
+                    setRefund('0');
+                    setReceipts([]);
+                    setMeta(metadata);
+                    setId(next);
+                    setCreating(false);
+                    const url = new URL(location.href);
+                    url.searchParams.set('plan', next);
+                    url.searchParams.set('nickname', metadata.nickname);
+                    url.searchParams.set('clinic', metadata.clinicName);
+                    url.searchParams.delete('new');
+                    history.replaceState(null, '', url);
+                  }
+                }}
+              />
+            ) : (
+              plan && (
+                <>
+                  <div className="content-grid" data-view={view}>
+                    <div className="primary-column">
+                      <section className="card plan-card">
+                        <div className="card-topline">
+                          <span className="eyebrow">
+                            CARE PLAN <span className="muted">/ {id.padStart(3, '0')}</span>
+                          </span>
+                          <span className={`pill ${behind || plan.paused ? 'warning' : ''}`}>
+                            {expired && !['Completed', 'Cancelled'].includes(state)
+                              ? 'Expired'
+                              : plan.paused && !terminal
+                                ? 'Release paused'
+                                : behind
+                                  ? 'Behind schedule'
+                                  : state === 'PendingClinic'
+                                    ? 'Awaiting clinic'
+                                    : state === 'Active'
+                                      ? 'Plan active'
+                                      : state}
+                          </span>
                         </div>
-                      </div>
-                      <div className="right">
-                        <span className="label">Instalments released</span>
-                        <strong>
-                          {plan.schedule.filter((x) => x.released).length}
-                          <span className="muted"> / {plan.schedule.length}</span>
-                        </strong>
-                      </div>
-                    </div>
-                    <div
-                      className="progress-track"
-                      role="img"
-                      aria-label={`${plan.schedule.filter((x) => x.released).length} of ${plan.schedule.length} instalments released`}
-                    >
-                      {plan.schedule.map((x, i) => (
-                        <span
-                          key={i}
-                          className={x.released ? 'released' : i === plan.current ? 'current' : ''}
-                        />
-                      ))}
-                    </div>
-                    <div className="mini-stats">
-                      <span>
-                        <i className="dot green" />
-                        {money(released)} paid to clinic
-                      </span>
-                      <span>
-                        <i className="dot amber" />
-                        {money(held)} held for care
-                      </span>
-                    </div>
-                  </section>
-                  <section className="card schedule-card">
-                    <div className="section-heading">
-                      <h3>The care schedule</h3>
-                      <span className="muted">{plan.schedule.length} instalments</span>
-                    </div>
-                    <div className="schedule">
-                      {plan.schedule.map((x, i) => {
-                        const active = i === plan.current && !terminal;
-                        return (
-                          <div className={`stage ${active ? 'stage-active' : ''}`} key={i}>
-                            <div className={`stage-number ${x.released ? 'done' : ''}`}>
-                              {x.released ? <Check size={17} /> : String(i + 1).padStart(2, '0')}
-                            </div>
-                            <div className="stage-copy">
-                              <h4>
-                                {x.label}
-                                <span>
-                                  {x.released
-                                    ? 'Paid to clinic'
-                                    : terminal
-                                      ? 'Closed'
-                                      : state === 'PendingClinic'
-                                        ? 'Upcoming'
-                                        : active
-                                          ? BigInt(x.funded) === BigInt(x.amount)
-                                            ? 'Fully funded'
-                                            : 'Funding now'
-                                          : 'Upcoming'}
-                                </span>
-                              </h4>
-                              <p>
-                                Due {date(x.due)}
-                                {active && <> · {money(x.funded)} funded</>}
-                              </p>
-                              {active && (
-                                <div className="small-progress">
-                                  <span
-                                    style={{
-                                      width: `${Number((BigInt(x.funded) * 100n) / BigInt(x.amount))}%`,
-                                    }}
-                                  />
-                                </div>
-                              )}
-                            </div>
-                            <div className="stage-amount">
-                              {money(x.amount)}
-                              <small>{asset}</small>
+                        <div className="patient">
+                          <div>
+                            <h2>{meta.nickname}’s care fund</h2>
+                            <p>{meta.clinicName}</p>
+                          </div>
+                        </div>
+                        <div className="verified-line">
+                          <ShieldCheck size={15} />
+                          {state === 'PendingClinic'
+                            ? 'Clinic confirmation is needed before funding.'
+                            : state === 'Cancelled' || state === 'Expired'
+                              ? 'This plan is closed. Check your own unreleased refund below.'
+                              : 'Bill accepted by the registered clinic wallet.'}
+                        </div>
+                        <p className="helper">
+                          Family-provided names. Check the fixed clinic address before paying.{' '}
+                          <code>{plan.clinic}</code>
+                        </p>
+                        <div className="total-row">
+                          <div>
+                            <span className="label">Agreed care bill</span>
+                            <div className="big-money">
+                              {money(plan.total)} <span>{asset}</span>
                             </div>
                           </div>
-                        );
-                      })}
-                    </div>
-                  </section>
-                  {plan.topup && (
-                    <section className="card topup-review">
-                      <span className="eyebrow">BILL CHANGE · APPROVAL NEEDED</span>
-                      <h3>A top-up has been proposed</h3>
-                      <p>
-                        {plan.topup.label} · {money(plan.topup.amount)} {asset} · Due{' '}
-                        {date(plan.topup.due)}
-                      </p>
-                      <p>
-                        <strong>
-                          New total if approved:{' '}
-                          {money(BigInt(plan.total) + BigInt(plan.topup.amount))} {asset}.
-                        </strong>{' '}
-                        Existing instalments stay the same. No one can fund this top-up until it is
-                        approved and becomes current.
-                      </p>
-                      {view === 'organiser' && (
-                        <div className="button-row">
-                          <button
-                            className="btn primary"
-                            disabled={busy || !isOrganiser || terminal}
-                            onClick={() => void run('decide_topup', { approved: true })}
-                          >
-                            Approve new total
-                          </button>
-                          <button
-                            className="btn"
-                            disabled={busy || !isOrganiser || terminal}
-                            onClick={() => void run('decide_topup', { approved: false })}
-                          >
-                            Reject top-up
-                          </button>
+                          <div className="right">
+                            <span className="label">Instalments released</span>
+                            <strong>
+                              {plan.schedule.filter((x) => x.released).length}
+                              <span className="muted"> / {plan.schedule.length}</span>
+                            </strong>
+                          </div>
                         </div>
+                        <div
+                          className="progress-track"
+                          role="img"
+                          aria-label={`${plan.schedule.filter((x) => x.released).length} of ${plan.schedule.length} instalments released`}
+                        >
+                          {plan.schedule.map((x, i) => (
+                            <span
+                              key={i}
+                              className={
+                                x.released ? 'released' : i === plan.current ? 'current' : ''
+                              }
+                            />
+                          ))}
+                        </div>
+                        <div className="mini-stats">
+                          <span>
+                            <i className="dot green" />
+                            {money(released)} paid to clinic
+                          </span>
+                          <span>
+                            <i className="dot amber" />
+                            {money(held)} held for care
+                          </span>
+                        </div>
+                      </section>
+                      <section className="card schedule-card">
+                        <div className="section-heading">
+                          <h3>The care schedule</h3>
+                          <span className="muted">{plan.schedule.length} instalments</span>
+                        </div>
+                        <div className="schedule">
+                          {plan.schedule.map((x, i) => {
+                            const active = i === plan.current && !terminal;
+                            return (
+                              <div className={`stage ${active ? 'stage-active' : ''}`} key={i}>
+                                <div className={`stage-number ${x.released ? 'done' : ''}`}>
+                                  {x.released ? (
+                                    <Check size={17} />
+                                  ) : (
+                                    String(i + 1).padStart(2, '0')
+                                  )}
+                                </div>
+                                <div className="stage-copy">
+                                  <h4>
+                                    {x.label}
+                                    <span>
+                                      {x.released
+                                        ? 'Paid to clinic'
+                                        : terminal
+                                          ? 'Closed'
+                                          : state === 'PendingClinic'
+                                            ? 'Upcoming'
+                                            : active
+                                              ? BigInt(x.funded) === BigInt(x.amount)
+                                                ? 'Fully funded'
+                                                : 'Funding now'
+                                              : 'Upcoming'}
+                                    </span>
+                                  </h4>
+                                  <p>
+                                    Due {date(x.due)}
+                                    {active && <> · {money(x.funded)} funded</>}
+                                  </p>
+                                  {active && (
+                                    <div className="small-progress">
+                                      <span
+                                        style={{
+                                          width: `${Number((BigInt(x.funded) * 100n) / BigInt(x.amount))}%`,
+                                        }}
+                                      />
+                                    </div>
+                                  )}
+                                </div>
+                                <div className="stage-amount">
+                                  {money(x.amount)}
+                                  <small>{asset}</small>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </section>
+                      {plan.topup && (
+                        <section className="card topup-review">
+                          <span className="eyebrow">BILL CHANGE · APPROVAL NEEDED</span>
+                          <h3>A top-up has been proposed</h3>
+                          <p>
+                            {plan.topup.label} · {money(plan.topup.amount)} {asset} · Due{' '}
+                            {date(plan.topup.due)}
+                          </p>
+                          <p>
+                            <strong>
+                              New total if approved:{' '}
+                              {money(BigInt(plan.total) + BigInt(plan.topup.amount))} {asset}.
+                            </strong>{' '}
+                            Existing instalments stay the same. No one can fund this top-up until it
+                            is approved and becomes current.
+                          </p>
+                          {view === 'organiser' && (
+                            <div className="button-row">
+                              <button
+                                className="btn primary"
+                                disabled={busy || !isOrganiser || terminal}
+                                onClick={() => void run('decide_topup', { approved: true })}
+                              >
+                                Approve new total
+                              </button>
+                              <button
+                                className="btn"
+                                disabled={busy || !isOrganiser || terminal}
+                                onClick={() => void run('decide_topup', { approved: false })}
+                              >
+                                Reject top-up
+                              </button>
+                            </div>
+                          )}
+                        </section>
                       )}
-                    </section>
-                  )}
-                  {view === 'organiser' && (
-                    <section className="card workspace">
-                      <div className="section-heading">
-                        <h3>Organiser actions</h3>
-                        <button
-                          className="text-button"
-                          disabled={busy}
-                          onClick={() => setCreating(true)}
-                        >
-                          <Plus size={15} />
-                          New plan
-                        </button>
-                      </div>
-                      <p className="next-step">
-                        {terminal
-                          ? 'This plan is closed. Check the payment record below for clinic payments and refunds.'
-                          : state === 'PendingClinic'
-                            ? 'Waiting for the clinic to accept the bill. Family contributions can begin after acceptance.'
-                            : plan.paused
-                              ? plan.responded
-                                ? 'The clinic has responded. Review the response before resuming release.'
-                                : 'Release is paused. The clinic must respond before you can resume.'
-                              : !current?.organiser_ok
-                                ? 'Review this milestone, then approve when you are satisfied. Payment still needs full funding and clinic confirmation.'
-                                : !current.clinic_ok
-                                  ? 'Your approval is recorded. Waiting for clinic confirmation.'
-                                  : remaining > 0n
-                                    ? `Both approvals are recorded. Share the family link to fund the remaining ${money(remaining)} ${asset}.`
-                                    : 'This instalment is ready. Use the release button to pay the clinic.'}
-                      </p>
-                      {current && <ApprovalList item={current} paused={plan.paused} />}
-                      <div className="button-stack">
-                        <button
-                          className="btn primary"
-                          disabled={
-                            busy ||
-                            !isOrganiser ||
-                            terminal ||
-                            state !== 'Active' ||
-                            plan.paused ||
-                            current?.organiser_ok
-                          }
-                          onClick={() => void run('approve')}
-                        >
-                          Approve current instalment
-                          <CheckCircle2 size={17} />
-                        </button>
-                        <button
-                          className="btn"
-                          disabled={
-                            busy || !isOrganiser || terminal || state !== 'Active' || plan.paused
-                          }
-                          onClick={() => void run('pause')}
-                        >
-                          Pause release for a dispute
-                          <LockKeyhole size={16} />
-                        </button>
-                        {plan.paused && (
-                          <>
-                            <p className="helper">
-                              {plan.responded
-                                ? 'The clinic has responded. You may resume. Both approvals must then be given again.'
-                                : 'Waiting for the clinic to respond. The pause moves no money. Funding may continue; refunds remain available after cancellation or expiry.'}
-                            </p>
+                      {view === 'organiser' && (
+                        <section className="card workspace">
+                          <div className="section-heading">
+                            <h3>Organiser actions</h3>
+                            <button
+                              className="text-button"
+                              disabled={busy}
+                              onClick={() => setCreating(true)}
+                            >
+                              <Plus size={15} />
+                              New plan
+                            </button>
+                          </div>
+                          <p className="next-step">
+                            {terminal
+                              ? 'This plan is closed. Check the payment record below for clinic payments and refunds.'
+                              : state === 'PendingClinic'
+                                ? 'Waiting for the clinic to accept the bill. Family contributions can begin after acceptance.'
+                                : plan.paused
+                                  ? plan.responded
+                                    ? 'The clinic has responded. Review the response before resuming release.'
+                                    : 'Release is paused. The clinic must respond before you can resume.'
+                                  : !current?.organiser_ok
+                                    ? 'Review this milestone, then approve when you are satisfied. Payment still needs full funding and clinic confirmation.'
+                                    : !current.clinic_ok
+                                      ? 'Your approval is recorded. Waiting for clinic confirmation.'
+                                      : remaining > 0n
+                                        ? `Both approvals are recorded. Share the family link to fund the remaining ${money(remaining)} ${asset}.`
+                                        : 'This instalment is ready. Use the release button to pay the clinic.'}
+                          </p>
+                          {current && <ApprovalList item={current} paused={plan.paused} />}
+                          <div className="button-stack">
+                            <button
+                              className="btn primary"
+                              disabled={
+                                busy ||
+                                !isOrganiser ||
+                                terminal ||
+                                state !== 'Active' ||
+                                plan.paused ||
+                                current?.organiser_ok
+                              }
+                              onClick={() => void run('approve')}
+                            >
+                              Approve current instalment
+                              <CheckCircle2 size={17} />
+                            </button>
                             <button
                               className="btn"
-                              disabled={busy || !isOrganiser || !plan.responded || terminal}
-                              onClick={() => void run('resume')}
+                              disabled={
+                                busy ||
+                                !isOrganiser ||
+                                terminal ||
+                                state !== 'Active' ||
+                                plan.paused
+                              }
+                              onClick={() => void run('pause')}
                             >
-                              Resume after clinic response
+                              Pause release for a dispute
+                              <LockKeyhole size={16} />
+                            </button>
+                            {plan.paused && (
+                              <>
+                                <p className="helper">
+                                  {plan.responded
+                                    ? 'The clinic has responded. You may resume. Both approvals must then be given again.'
+                                    : 'Waiting for the clinic to respond. The pause moves no money. Funding may continue; refunds remain available after cancellation or expiry.'}
+                                </p>
+                                <button
+                                  className="btn"
+                                  disabled={busy || !isOrganiser || !plan.responded || terminal}
+                                  onClick={() => void run('resume')}
+                                >
+                                  Resume after clinic response
+                                </button>
+                              </>
+                            )}
+                            <button
+                              className="text-button danger"
+                              disabled={busy || !isOrganiser || terminal}
+                              onClick={() => setCancelConfirm(true)}
+                            >
+                              Cancel plan and enable refunds
+                            </button>
+                          </div>
+                          {!isOrganiser && (
+                            <p className="helper">
+                              Choose the demo organiser or connect the registered organiser wallet.
+                            </p>
+                          )}
+                        </section>
+                      )}
+                      {view === 'clinic' && (
+                        <section className="card workspace">
+                          <div className="section-heading">
+                            <h3>Clinic actions</h3>
+                            <span className="pill">Demo provider</span>
+                          </div>
+                          <p className="next-step">
+                            {terminal
+                              ? 'This plan is closed. Confirmed payments appear in the payment record below.'
+                              : state === 'PendingClinic'
+                                ? 'Check the invoice and schedule with the family, then accept or reject the bill. Acceptance fixes your receiving address.'
+                                : plan.paused
+                                  ? plan.responded
+                                    ? 'Your response is recorded. Waiting for the organiser to resume release.'
+                                    : 'The organiser paused release. Record your response after discussing the issue privately.'
+                                  : !current?.clinic_ok
+                                    ? 'Confirm the current milestone when it has been met. Payment also needs full funding and organiser approval.'
+                                    : 'Your confirmation is recorded. Full funding and organiser approval are still required before payment.'}
+                          </p>
+                          <div className="clinic-address">
+                            <span className="label">Registered clinic wallet</span>
+                            <code>{plan.clinic}</code>
+                          </div>
+                          <InvoiceCheck key={id} expected={plan.invoice_hash} />
+                          {state === 'PendingClinic' ? (
+                            <div className="button-row">
+                              <button
+                                className="btn primary"
+                                disabled={busy || !isClinic || expired}
+                                onClick={() => void run('accept', { accepted: true })}
+                              >
+                                Accept bill
+                                <Check size={17} />
+                              </button>
+                              <button
+                                className="btn"
+                                disabled={busy || !isClinic || expired}
+                                onClick={() => void run('accept', { accepted: false })}
+                              >
+                                Reject bill
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="button-stack">
+                              <div className="clinic-totals">
+                                <span>
+                                  Paid
+                                  <strong>
+                                    {money(released)} {asset}
+                                  </strong>
+                                </span>
+                                <span>
+                                  Pending
+                                  <strong>
+                                    {money(BigInt(plan.total) - released)} {asset}
+                                  </strong>
+                                </span>
+                              </div>
+                              <button
+                                className="btn primary"
+                                disabled={
+                                  busy ||
+                                  !isClinic ||
+                                  terminal ||
+                                  state !== 'Active' ||
+                                  plan.paused ||
+                                  current?.clinic_ok
+                                }
+                                onClick={() => void run('confirm')}
+                              >
+                                Confirm current milestone
+                                <CheckCircle2 size={17} />
+                              </button>
+                              {plan.paused && (
+                                <button
+                                  className="btn"
+                                  disabled={busy || !isClinic || terminal || plan.responded}
+                                  onClick={() => void run('respond')}
+                                >
+                                  Record clinic response to dispute
+                                </button>
+                              )}
+                              {!plan.topup_used && state === 'Active' && !expired && (
+                                <form
+                                  onSubmit={(e) => {
+                                    e.preventDefault();
+                                    try {
+                                      void run('propose_topup', {
+                                        amount: units(topupAmount),
+                                        due: timestamp(topupDue),
+                                        label: topupLabel,
+                                      });
+                                    } catch (e) {
+                                      setError(friendly(e));
+                                    }
+                                  }}
+                                  className="topup-form"
+                                >
+                                  <h4>Propose one additional instalment</h4>
+                                  <p className="helper">
+                                    The organiser sees and approves the new total first. Use a
+                                    future due date on or after the last instalment, before plan
+                                    expiry.
+                                  </p>
+                                  <label>
+                                    Milestone
+                                    <input
+                                      required
+                                      maxLength={64}
+                                      value={topupLabel}
+                                      onChange={(e) => setTopupLabel(e.target.value)}
+                                    />
+                                  </label>
+                                  <div className="two-fields">
+                                    <label>
+                                      Amount ({asset})
+                                      <input
+                                        required
+                                        inputMode="decimal"
+                                        value={topupAmount}
+                                        onChange={(e) => setTopupAmount(e.target.value)}
+                                      />
+                                    </label>
+                                    <label>
+                                      Due date
+                                      <input
+                                        type="date"
+                                        required
+                                        value={topupDue}
+                                        onChange={(e) => setTopupDue(e.target.value)}
+                                      />
+                                    </label>
+                                  </div>
+                                  <button className="btn" disabled={busy || !isClinic}>
+                                    Propose top-up
+                                    <Plus size={16} />
+                                  </button>
+                                </form>
+                              )}
+                            </div>
+                          )}
+                          {!isClinic && (
+                            <p className="helper">
+                              Choose the demo clinic or connect the registered clinic wallet.
+                            </p>
+                          )}
+                        </section>
+                      )}
+                      <section className="card receipts">
+                        <ServiceStatus />
+                        <div className="section-heading">
+                          <h3>Payment record</h3>
+                          <ReceiptExport
+                            plan={plan}
+                            meta={meta}
+                            receipts={receipts}
+                            asset={asset}
+                            id={id}
+                          />
+                        </div>
+                        {receipts.length === 0 ? (
+                          <div className="receipt-empty">
+                            <ArrowDownLeft size={23} />
+                            <p>
+                              Your confirmed activity will appear here, with a verifiable testnet
+                              receipt.
+                            </p>
+                          </div>
+                        ) : (
+                          receipts
+                            .slice()
+                            .reverse()
+                            .map((r) => (
+                              <a
+                                href={explorer(r.hash)}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="receipt"
+                                aria-haspopup={
+                                  ['contribute', 'released', 'refund'].includes(r.action)
+                                    ? 'dialog'
+                                    : undefined
+                                }
+                                onClick={(event) => {
+                                  if (
+                                    ['contribute', 'released', 'refund'].includes(r.action) &&
+                                    !event.ctrlKey &&
+                                    !event.metaKey &&
+                                    !event.shiftKey &&
+                                    !event.altKey
+                                  ) {
+                                    event.preventDefault();
+                                    setSelectedReceipt(r);
+                                  }
+                                }}
+                                key={`${r.hash}-${r.action}-${r.stage ?? ''}`}
+                              >
+                                <div className="receipt-icon">
+                                  <Check size={16} />
+                                </div>
+                                <div>
+                                  <strong>
+                                    {r.action === 'contribute'
+                                      ? `${r.displayName || 'Anonymous'} contributed ${money(r.amount ?? '0')} ${asset}`
+                                      : r.action === 'released' && r.stage != null
+                                        ? `Paid clinic ${money(plan.schedule[r.stage]?.amount)} ${asset} · ${plan.schedule[r.stage]?.label}`
+                                        : r.action === 'refund' && r.amount
+                                          ? `Refunded ${money(r.amount)} ${asset}`
+                                          : r.action.replaceAll('_', ' ')}
+                                  </strong>
+                                  <small>
+                                    {new Date(r.at).toLocaleString()} · {short(r.hash)}
+                                    {['contribute', 'released', 'refund'].includes(r.action) &&
+                                      ' · View receipt'}
+                                  </small>
+                                </div>
+                                <ChevronRight size={17} />
+                              </a>
+                            ))
+                        )}
+                        <p className="helper">
+                          Names are optional. Wallet addresses and transfers are public on Stellar;
+                          display names are never sent to the contract. This record is indexed from
+                          verified contract events, including payments made outside this browser.
+                          Retention gaps, if any, appear in service status.
+                        </p>
+                      </section>
+                    </div>
+                    <aside className="secondary-column">
+                      <section className="card contribution-card">
+                        <div className="contribute-heading">
+                          <span className="label">Current instalment</span>
+                        </div>
+                        <h3>
+                          {current
+                            ? current.label
+                            : state === 'Completed'
+                              ? 'Care plan completed'
+                              : 'This plan is closed'}
+                        </h3>
+                        {current && (
+                          <>
+                            <p className="muted">
+                              Instalment {plan.current + 1} of {plan.schedule.length} · Due{' '}
+                              {date(current.due)}
+                            </p>
+                            <div className="remaining">
+                              <span className="label">Still needed for this step</span>
+                              <strong>
+                                {money(remaining)} <small>{asset}</small>
+                              </strong>
+                            </div>
+                            <div className="funding-meter">
+                              <span
+                                style={{
+                                  width: `${Number((BigInt(current.funded) * 100n) / BigInt(current.amount))}%`,
+                                }}
+                              />
+                            </div>
+                            <div className="funding-caption">
+                              <span>{money(current.funded)} funded</span>
+                              <span>of {money(current.amount)}</span>
+                            </div>
+                          </>
+                        )}
+                        {state === 'PendingClinic' && (
+                          <div className="inline-note">
+                            The clinic needs to accept the bill first. Contributions are blocked
+                            until then.
+                          </div>
+                        )}
+                        {behind && (
+                          <div className="inline-note warning">
+                            This instalment is behind. Its due date has passed and it still needs
+                            funding. Contributions remain open until plan expiry.
+                          </div>
+                        )}
+                        {view === 'family' && canPay && (
+                          <form
+                            className="pay-form"
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              try {
+                                const value = BigInt(units(payAmount));
+                                if (value > remaining)
+                                  throw new Error(
+                                    'This is more than the remaining amount. Please lower your contribution.',
+                                  );
+                                setError('');
+                                setPaymentConfirm(true);
+                              } catch (e) {
+                                setError(friendly(e));
+                              }
+                            }}
+                          >
+                            <label htmlFor="contribution">Your contribution ({asset})</label>
+                            <div className="amount-input">
+                              <span>{asset}</span>
+                              <input
+                                id="contribution"
+                                inputMode="decimal"
+                                placeholder="0.00"
+                                required
+                                value={payAmount}
+                                onChange={(e) => setPayAmount(e.target.value)}
+                              />
+                            </div>
+                            <div className="quick-amounts">
+                              {['25', '50', '100'].map((v) => (
+                                <button
+                                  key={v}
+                                  type="button"
+                                  disabled={BigInt(units(v)) > remaining}
+                                  className={payAmount === v ? 'selected' : ''}
+                                  onClick={() => setPayAmount(v)}
+                                >
+                                  {v}
+                                </button>
+                              ))}
+                              <button
+                                type="button"
+                                onClick={() => setPayAmount(money(remaining).replaceAll(',', ''))}
+                              >
+                                Remaining
+                              </button>
+                            </div>
+                            <label htmlFor="display-name">
+                              Display name <span className="muted">(optional)</span>
+                            </label>
+                            <input
+                              id="display-name"
+                              placeholder="Anonymous is okay"
+                              maxLength={40}
+                              value={displayName}
+                              onChange={(e) => setDisplayName(e.target.value)}
+                            />
+                            <p className="helper">
+                              Shown only as you choose. Please don’t enter medical information.
+                            </p>
+                            {mode === 'wallet' && displayName && (
+                              <label className="checkbox">
+                                <input
+                                  type="checkbox"
+                                  checked={publishDisplayName}
+                                  onChange={(e) => setPublishDisplayName(e.target.checked)}
+                                />
+                                Show this name to people with the family link. Your wallet will sign
+                                a separate name permission after payment.
+                              </label>
+                            )}
+                            <button className="btn primary wide" disabled={busy}>
+                              {busy ? 'Waiting for confirmation…' : 'Review contribution'}
+                              <ArrowRight size={18} />
+                            </button>
+                            <div className="fee-note">
+                              <LockKeyhole size={13} /> Test tokens only. Network fees use test XLM.
+                            </div>
+                          </form>
+                        )}
+                        {current && state === 'Active' && !expired && (
+                          <>
+                            <ApprovalList item={current} paused={plan.paused} />
+                            <button
+                              className="btn wide"
+                              disabled={
+                                busy ||
+                                plan.paused ||
+                                remaining > 0n ||
+                                !current.clinic_ok ||
+                                !current.organiser_ok
+                              }
+                              onClick={() => void run('release')}
+                            >
+                              Release {money(current.amount)} to clinic
+                              <ArrowRight size={16} />
                             </button>
                           </>
                         )}
-                        <button
-                          className="text-button danger"
-                          disabled={busy || !isOrganiser || terminal}
-                          onClick={() => setCancelConfirm(true)}
-                        >
-                          Cancel plan and enable refunds
-                        </button>
-                      </div>
-                      {!isOrganiser && (
-                        <p className="helper">
-                          Choose the demo organiser or connect the registered organiser wallet.
-                        </p>
-                      )}
-                    </section>
-                  )}
-                  {view === 'clinic' && (
-                    <section className="card workspace">
-                      <div className="section-heading">
-                        <h3>Clinic actions</h3>
-                        <span className="pill">Demo provider</span>
-                      </div>
-                      <p className="next-step">
-                        {terminal
-                          ? 'This plan is closed. Confirmed payments appear in the payment record below.'
-                          : state === 'PendingClinic'
-                            ? 'Check the invoice and schedule with the family, then accept or reject the bill. Acceptance fixes your receiving address.'
-                            : plan.paused
-                              ? plan.responded
-                                ? 'Your response is recorded. Waiting for the organiser to resume release.'
-                                : 'The organiser paused release. Record your response after discussing the issue privately.'
-                              : !current?.clinic_ok
-                                ? 'Confirm the current milestone when it has been met. Payment also needs full funding and organiser approval.'
-                                : 'Your confirmation is recorded. Full funding and organiser approval are still required before payment.'}
-                      </p>
-                      <div className="clinic-address">
-                        <span className="label">Registered clinic wallet</span>
-                        <code>{plan.clinic}</code>
-                      </div>
-                      <InvoiceCheck key={id} expected={plan.invoice_hash} />
-                      {state === 'PendingClinic' ? (
-                        <div className="button-row">
+                        {expired && !['Expired', 'Completed', 'Cancelled'].includes(state) && (
                           <button
-                            className="btn primary"
-                            disabled={busy || !isClinic || expired}
-                            onClick={() => void run('accept', { accepted: true })}
+                            className="btn wide"
+                            disabled={busy}
+                            onClick={() => void run('expire')}
                           >
-                            Accept bill
-                            <Check size={17} />
+                            Close expired plan & enable refunds
                           </button>
+                        )}
+                        {BigInt(refund) > 0n && (
+                          <div className="refund-box">
+                            <h4>Your refund is available</h4>
+                            <p>
+                              {money(refund)} {asset} belongs to this connected contributor.
+                            </p>
+                            <button
+                              className="btn primary wide"
+                              disabled={busy}
+                              onClick={() => void run('refund')}
+                            >
+                              Claim my refund
+                              <ArrowDownLeft size={17} />
+                            </button>
+                          </div>
+                        )}
+                        {terminal && BigInt(refund) === 0n && (
+                          <p className="inline-note">
+                            {state === 'Completed'
+                              ? 'Every agreed instalment has been paid to the clinic.'
+                              : 'This plan no longer accepts contributions. Select the contributor identity that paid to check and claim its refund.'}
+                          </p>
+                        )}
+                      </section>
+                      <section className="rules-card">
+                        <h3>Payment rules</h3>
+                        <p>
+                          Only when this instalment is fully funded, the clinic confirms the
+                          milestone, and the organiser approves. Then anyone can send the agreed
+                          payment to the fixed clinic address.
+                        </p>
+                        <p>
+                          If the plan is cancelled or expires, contributors can each claim their own
+                          unreleased money. Money already paid to the clinic cannot be refunded
+                          here.
+                        </p>
+                        <p className="rules-footnote">
+                          No loans, interest or promise of payment. A pause stops release and moves
+                          no money. Plan expires {date(plan.expiry)}.
+                        </p>
+                      </section>
+                      <section className="card share-card">
+                        <h3>Share plan</h3>
+                        <input
+                          className="share-link"
+                          aria-label="Family link"
+                          readOnly
+                          value={shareUrl()}
+                          onFocus={(e) => e.currentTarget.select()}
+                        />
+                        <div className="share-actions">
                           <button
                             className="btn"
-                            disabled={busy || !isClinic || expired}
-                            onClick={() => void run('accept', { accepted: false })}
+                            aria-label="Copy family link"
+                            onClick={() => void copy()}
                           >
-                            Reject bill
+                            <Copy size={16} />
+                            Copy family link
                           </button>
-                        </div>
-                      ) : (
-                        <div className="button-stack">
-                          <div className="clinic-totals">
-                            <span>
-                              Paid
-                              <strong>
-                                {money(released)} {asset}
-                              </strong>
-                            </span>
-                            <span>
-                              Pending
-                              <strong>
-                                {money(BigInt(plan.total) - released)} {asset}
-                              </strong>
-                            </span>
-                          </div>
-                          <button
-                            className="btn primary"
-                            disabled={
-                              busy ||
-                              !isClinic ||
-                              terminal ||
-                              state !== 'Active' ||
-                              plan.paused ||
-                              current?.clinic_ok
-                            }
-                            onClick={() => void run('confirm')}
-                          >
-                            Confirm current milestone
-                            <CheckCircle2 size={17} />
-                          </button>
-                          {plan.paused && (
-                            <button
-                              className="btn"
-                              disabled={busy || !isClinic || terminal || plan.responded}
-                              onClick={() => void run('respond')}
-                            >
-                              Record clinic response to dispute
-                            </button>
-                          )}
-                          {!plan.topup_used && state === 'Active' && !expired && (
-                            <form
-                              onSubmit={(e) => {
-                                e.preventDefault();
-                                try {
-                                  void run('propose_topup', {
-                                    amount: units(topupAmount),
-                                    due: timestamp(topupDue),
-                                    label: topupLabel,
-                                  });
-                                } catch (e) {
-                                  setError(friendly(e));
-                                }
-                              }}
-                              className="topup-form"
-                            >
-                              <h4>Propose one additional instalment</h4>
-                              <p className="helper">
-                                The organiser sees and approves the new total first. Use a future
-                                due date on or after the last instalment, before plan expiry.
-                              </p>
-                              <label>
-                                Milestone
-                                <input
-                                  required
-                                  maxLength={64}
-                                  value={topupLabel}
-                                  onChange={(e) => setTopupLabel(e.target.value)}
-                                />
-                              </label>
-                              <div className="two-fields">
-                                <label>
-                                  Amount ({asset})
-                                  <input
-                                    required
-                                    inputMode="decimal"
-                                    value={topupAmount}
-                                    onChange={(e) => setTopupAmount(e.target.value)}
-                                  />
-                                </label>
-                                <label>
-                                  Due date
-                                  <input
-                                    type="date"
-                                    required
-                                    value={topupDue}
-                                    onChange={(e) => setTopupDue(e.target.value)}
-                                  />
-                                </label>
-                              </div>
-                              <button className="btn" disabled={busy || !isClinic}>
-                                Propose top-up
-                                <Plus size={16} />
-                              </button>
-                            </form>
-                          )}
-                        </div>
-                      )}
-                      {!isClinic && (
-                        <p className="helper">
-                          Choose the demo clinic or connect the registered clinic wallet.
-                        </p>
-                      )}
-                    </section>
-                  )}
-                  <section className="card receipts">
-                    <ServiceStatus />
-                    <div className="section-heading">
-                      <h3>Payment record</h3>
-                      <ReceiptExport
-                        plan={plan}
-                        meta={meta}
-                        receipts={receipts}
-                        asset={asset}
-                        id={id}
-                      />
-                    </div>
-                    {receipts.length === 0 ? (
-                      <div className="receipt-empty">
-                        <ArrowDownLeft size={23} />
-                        <p>
-                          Your confirmed activity will appear here, with a verifiable testnet
-                          receipt.
-                        </p>
-                      </div>
-                    ) : (
-                      receipts
-                        .slice()
-                        .reverse()
-                        .map((r) => (
                           <a
-                            href={explorer(r.hash)}
+                            className="whatsapp"
                             target="_blank"
                             rel="noreferrer"
-                            className="receipt"
-                            aria-haspopup={
-                              ['contribute', 'released', 'refund'].includes(r.action)
-                                ? 'dialog'
-                                : undefined
-                            }
-                            onClick={(event) => {
-                              if (
-                                ['contribute', 'released', 'refund'].includes(r.action) &&
-                                !event.ctrlKey &&
-                                !event.metaKey &&
-                                !event.shiftKey &&
-                                !event.altKey
-                              ) {
-                                event.preventDefault();
-                                setSelectedReceipt(r);
-                              }
-                            }}
-                            key={`${r.hash}-${r.action}-${r.stage ?? ''}`}
+                            href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
                           >
-                            <div className="receipt-icon">
-                              <Check size={16} />
-                            </div>
-                            <div>
-                              <strong>
-                                {r.action === 'contribute'
-                                  ? `${r.displayName || 'Anonymous'} contributed ${money(r.amount ?? '0')} ${asset}`
-                                  : r.action === 'released' && r.stage != null
-                                    ? `Paid clinic ${money(plan.schedule[r.stage]?.amount)} ${asset} · ${plan.schedule[r.stage]?.label}`
-                                    : r.action === 'refund' && r.amount
-                                      ? `Refunded ${money(r.amount)} ${asset}`
-                                      : r.action.replaceAll('_', ' ')}
-                              </strong>
-                              <small>
-                                {new Date(r.at).toLocaleString()} · {short(r.hash)}
-                                {['contribute', 'released', 'refund'].includes(r.action) &&
-                                  ' · View receipt'}
-                              </small>
-                            </div>
-                            <ChevronRight size={17} />
+                            WhatsApp
+                            <ArrowRight size={15} />
                           </a>
-                        ))
-                    )}
-                    <p className="helper">
-                      Names are optional. Wallet addresses and transfers are public on Stellar;
-                      display names are never sent to the contract. This record is indexed from
-                      verified contract events, including payments made outside this browser.
-                      Retention gaps, if any, appear in service status.
-                    </p>
-                  </section>
-                </div>
-                <aside className="secondary-column">
-                  <section className="card contribution-card">
-                    <div className="contribute-heading">
-                      <span className="label">Current instalment</span>
-                    </div>
-                    <h3>
-                      {current
-                        ? current.label
-                        : state === 'Completed'
-                          ? 'Care plan completed'
-                          : 'This plan is closed'}
-                    </h3>
-                    {current && (
-                      <>
-                        <p className="muted">
-                          Instalment {plan.current + 1} of {plan.schedule.length} · Due{' '}
-                          {date(current.due)}
-                        </p>
-                        <div className="remaining">
-                          <span className="label">Still needed for this step</span>
-                          <strong>
-                            {money(remaining)} <small>{asset}</small>
-                          </strong>
                         </div>
-                        <div className="funding-meter">
-                          <span
-                            style={{
-                              width: `${Number((BigInt(current.funded) * 100n) / BigInt(current.amount))}%`,
-                            }}
-                          />
-                        </div>
-                        <div className="funding-caption">
-                          <span>{money(current.funded)} funded</span>
-                          <span>of {money(current.amount)}</span>
-                        </div>
-                      </>
-                    )}
-                    {state === 'PendingClinic' && (
-                      <div className="inline-note">
-                        The clinic needs to accept the bill first. Contributions are blocked until
-                        then.
-                      </div>
-                    )}
-                    {behind && (
-                      <div className="inline-note warning">
-                        This instalment is behind. Its due date has passed and it still needs
-                        funding. Contributions remain open until plan expiry.
-                      </div>
-                    )}
-                    {view === 'family' && canPay && (
-                      <form
-                        className="pay-form"
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          try {
-                            const value = BigInt(units(payAmount));
-                            if (value > remaining)
-                              throw new Error(
-                                'This is more than the remaining amount. Please lower your contribution.',
-                              );
-                            setError('');
-                            setPaymentConfirm(true);
-                          } catch (e) {
-                            setError(friendly(e));
-                          }
-                        }}
-                      >
-                        <label htmlFor="contribution">Your contribution ({asset})</label>
-                        <div className="amount-input">
-                          <span>{asset}</span>
-                          <input
-                            id="contribution"
-                            inputMode="decimal"
-                            placeholder="0.00"
-                            required
-                            value={payAmount}
-                            onChange={(e) => setPayAmount(e.target.value)}
-                          />
-                        </div>
-                        <div className="quick-amounts">
-                          {['25', '50', '100'].map((v) => (
-                            <button
-                              key={v}
-                              type="button"
-                              disabled={BigInt(units(v)) > remaining}
-                              className={payAmount === v ? 'selected' : ''}
-                              onClick={() => setPayAmount(v)}
-                            >
-                              {v}
-                            </button>
-                          ))}
-                          <button
-                            type="button"
-                            onClick={() => setPayAmount(money(remaining).replaceAll(',', ''))}
-                          >
-                            Remaining
-                          </button>
-                        </div>
-                        <label htmlFor="display-name">
-                          Display name <span className="muted">(optional)</span>
-                        </label>
-                        <input
-                          id="display-name"
-                          placeholder="Anonymous is okay"
-                          maxLength={40}
-                          value={displayName}
-                          onChange={(e) => setDisplayName(e.target.value)}
-                        />
-                        <p className="helper">
-                          Shown only as you choose. Please don’t enter medical information.
-                        </p>
-                        {mode === 'wallet' && displayName && (
+                      </section>
+                      {mode === 'demo' && (
+                        <details className="demo-details">
+                          <summary>Demo controls & wallet error test</summary>
+                          <p>
+                            Demo identities are held only by the local signer. These are real
+                            testnet transactions using an unbacked test asset.
+                          </p>
                           <label className="checkbox">
                             <input
                               type="checkbox"
-                              checked={publishDisplayName}
-                              onChange={(e) => setPublishDisplayName(e.target.checked)}
+                              checked={rejectDemo}
+                              onChange={(e) => setRejectDemo(e.target.checked)}
                             />
-                            Show this name to people with the family link. Your wallet will sign a
-                            separate name permission after payment.
+                            Reject the next demo signature
                           </label>
-                        )}
-                        <button className="btn primary wide" disabled={busy}>
-                          {busy ? 'Waiting for confirmation…' : 'Review contribution'}
-                          <ArrowRight size={18} />
-                        </button>
-                        <div className="fee-note">
-                          <LockKeyhole size={13} /> Test tokens only. Network fees use test XLM.
-                        </div>
-                      </form>
-                    )}
-                    {current && state === 'Active' && !expired && (
-                      <>
-                        <ApprovalList item={current} paused={plan.paused} />
-                        <button
-                          className="btn wide"
-                          disabled={
-                            busy ||
-                            plan.paused ||
-                            remaining > 0n ||
-                            !current.clinic_ok ||
-                            !current.organiser_ok
-                          }
-                          onClick={() => void run('release')}
+                          <p>
+                            Use this to verify the rejection message and unchanged plan. It does not
+                            simulate the actual wallet extension.
+                          </p>
+                        </details>
+                      )}
+                    </aside>
+                  </div>
+                  <section className="onchain-note">
+                    <div>
+                      <p>
+                        Contract{' '}
+                        <a
+                          href={`https://stellar.expert/explorer/testnet/contract/${deployment?.contract}`}
+                          target="_blank"
+                          rel="noreferrer"
                         >
-                          Release {money(current.amount)} to clinic
-                          <ArrowRight size={16} />
-                        </button>
-                      </>
-                    )}
-                    {expired && !['Expired', 'Completed', 'Cancelled'].includes(state) && (
-                      <button
-                        className="btn wide"
-                        disabled={busy}
-                        onClick={() => void run('expire')}
-                      >
-                        Close expired plan & enable refunds
-                      </button>
-                    )}
-                    {BigInt(refund) > 0n && (
-                      <div className="refund-box">
-                        <h4>Your refund is available</h4>
-                        <p>
-                          {money(refund)} {asset} belongs to this connected contributor.
-                        </p>
-                        <button
-                          className="btn primary wide"
-                          disabled={busy}
-                          onClick={() => void run('refund')}
-                        >
-                          Claim my refund
-                          <ArrowDownLeft size={17} />
-                        </button>
-                      </div>
-                    )}
-                    {terminal && BigInt(refund) === 0n && (
-                      <p className="inline-note">
-                        {state === 'Completed'
-                          ? 'Every agreed instalment has been paid to the clinic.'
-                          : 'This plan no longer accepts contributions. Select the contributor identity that paid to check and claim its refund.'}
+                          {short(deployment?.contract || '')}
+                        </a>{' '}
+                        · On-chain wallet addresses are the source of truth. Display names in share
+                        links are family-provided and unverified.
                       </p>
-                    )}
-                  </section>
-                  <section className="rules-card">
-                    <h3>Payment rules</h3>
-                    <p>
-                      Only when this instalment is fully funded, the clinic confirms the milestone,
-                      and the organiser approves. Then anyone can send the agreed payment to the
-                      fixed clinic address.
-                    </p>
-                    <p>
-                      If the plan is cancelled or expires, contributors can each claim their own
-                      unreleased money. Money already paid to the clinic cannot be refunded here.
-                    </p>
-                    <p className="rules-footnote">
-                      No loans, interest or promise of payment. A pause stops release and moves no
-                      money. Plan expires {date(plan.expiry)}.
-                    </p>
-                  </section>
-                  <section className="card share-card">
-                    <h3>Share plan</h3>
-                    <input
-                      className="share-link"
-                      aria-label="Family link"
-                      readOnly
-                      value={shareUrl()}
-                      onFocus={(e) => e.currentTarget.select()}
-                    />
-                    <div className="share-actions">
-                      <button
-                        className="btn"
-                        aria-label="Copy family link"
-                        onClick={() => void copy()}
-                      >
-                        <Copy size={16} />
-                        Copy family link
-                      </button>
-                      <a
-                        className="whatsapp"
-                        target="_blank"
-                        rel="noreferrer"
-                        href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
-                      >
-                        WhatsApp
-                        <ArrowRight size={15} />
-                      </a>
                     </div>
                   </section>
-                  {mode === 'demo' && (
-                    <details className="demo-details">
-                      <summary>Demo controls & wallet error test</summary>
-                      <p>
-                        Demo identities are held only by the local signer. These are real testnet
-                        transactions using an unbacked test asset.
-                      </p>
-                      <label className="checkbox">
-                        <input
-                          type="checkbox"
-                          checked={rejectDemo}
-                          onChange={(e) => setRejectDemo(e.target.checked)}
-                        />
-                        Reject the next demo signature
-                      </label>
-                      <p>
-                        Use this to verify the rejection message and unchanged plan. It does not
-                        simulate the actual wallet extension.
-                      </p>
-                    </details>
-                  )}
-                </aside>
+                </>
+              )
+            )}
+            {busy && (
+              <div className="pending" role="status">
+                <RefreshCw className="spin" size={18} /> Waiting for testnet confirmation. Please
+                keep this page open.
               </div>
-              <section className="onchain-note">
-                <div>
-                  <p>
-                    Contract{' '}
-                    <a
-                      href={`https://stellar.expert/explorer/testnet/contract/${deployment?.contract}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {short(deployment?.contract || '')}
-                    </a>{' '}
-                    · On-chain wallet addresses are the source of truth. Display names in share
-                    links are family-provided and unverified.
-                  </p>
-                </div>
-              </section>
-            </>
-          )
-        )}
-        {busy && (
-          <div className="pending" role="status">
-            <RefreshCw className="spin" size={18} /> Waiting for testnet confirmation. Please keep
-            this page open.
+            )}
           </div>
-        )}
+        </div>
       </main>
       <footer>
         <a className="brand" href="/">

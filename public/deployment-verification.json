@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-12-16T11:22:15.239Z",
+  "mode": "read-only Testnet",
+  "contract": "CBENEDNWXKX6ROMC4L64OXBUR7CWUYVY7DDIAKDV6BMHD46CEV2NATDM",
+  "wasmHash": "ff7ed2684167cb0ae75a347c2273e956edc85747d1d71f3afe169e033b837008",
+  "checks": [
+    "manifest is Testnet",
+    "RPC is official Stellar Testnet",
+    "bundled WASM matches manifest SHA-256",
+    "demo token is explicitly labelled",
+    "token uses seven decimal places",
+    "RPC network passphrase is Testnet",
+    "deployed WASM matches bundled bytes",
+    "escrow token matches manifest",
+    "seed organiser matches manifest",
+    "seed clinic matches manifest",
+    "seed instalments sum exactly to total",
+    "seed has four instalments",
+    "seed total is 600 test tokens",
+    "seed instalments are each 150 test tokens",
+    "seed invoice hash matches manifest",
+    "each instalment stays within its funding limit"
+  ],
+  "chain": {
+    "state": "PendingClinic",
+    "current": 0,
+    "expiry": "1797954438",
+    "latestLedger": 6279296
+  }
+}

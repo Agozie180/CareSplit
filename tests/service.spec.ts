@@ -4,7 +4,7 @@ test('home separates real wallet product from guided demo; service health and st
   request,
 }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Care plans', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Fund care. One step at a time.' })).toBeVisible();
   await expect(page.getByLabel('Demo identity')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const response = await request.get('/');

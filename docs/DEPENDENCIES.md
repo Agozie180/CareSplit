@@ -2,6 +2,8 @@
 
 Registry review: December 15, 2026. Sources: npm registry, crates.io API, official Rust stable channels, Node release index and Stellar CLI GitHub releases.
 
+December 16 UI update: Geist and Geist Mono variable fonts use locally bundled Fontsource 5.3.1 packages. A new audit identified GHSA-rfgr-cjwv-66j6 in Freighter's exact semver 7.7.1 dependency. A package-scoped override selects semver 7.8.6 while retaining Freighter 6.0.1. Installation and audit pass with zero known vulnerabilities. After rebuilding the patched dependency, all 11 browser scenarios passed, including signed wallet contribution and refund through the test bridge.
+
 | Component         | Installed / selected                       | Registry result                                                                           |
 | ----------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | Node              | 26.15.0 LTS, project-local Windows runtime | Latest LTS; Node 27 entries are alpha prereleases                                         |
