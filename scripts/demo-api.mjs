@@ -58,7 +58,9 @@ export function demoApi() {
             throw new Error('Choose a demo identity.');
           const key = Keypair.fromSecret(secrets[data.role]);
           const who = addr(key.publicKey());
-          const id = u64(data.id ?? d.planId);
+          const rawId = data.id == null || data.id === '' ? d.planId : String(data.id);
+          if (!/^\d{1,20}$/.test(rawId)) throw new Error('Invalid plan number.');
+          const id = u64(rawId);
           if (url.pathname === '/read') {
             res.end(json(await read(key.publicKey(), d.contract, 'plan', [id])));
             return;
@@ -98,6 +100,22 @@ export function demoApi() {
                   data.requestId,
                 );
                 res.end(json(result));
+                return;
+              }
+              if (status.status === 'FAILED') {
+                db.prepare('UPDATE requests SET status=?,updated=? WHERE id=?').run(
+                  'failed',
+                  new Date().toISOString(),
+                  data.requestId,
+                );
+                res.statusCode = 409;
+                res.end(
+                  json({
+                    error:
+                      'This transaction failed on testnet. Check its receipt before trying again.',
+                    hash: pending.hash,
+                  }),
+                );
                 return;
               }
               res.statusCode = 409;
@@ -193,9 +211,9 @@ export function demoApi() {
               const row = db
                 .prepare('SELECT status,result FROM requests WHERE id=?')
                 .get(data.requestId);
-              if (row.status === 'preparing')
+              if (row?.status === 'preparing')
                 db.prepare('DELETE FROM requests WHERE id=?').run(data.requestId);
-              if (row.result) {
+              if (row?.result) {
                 const pending = JSON.parse(row.result);
                 e.hash = pending.hash;
                 e.pending = true;

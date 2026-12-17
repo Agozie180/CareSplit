@@ -1,10 +1,39 @@
 # CareSplit
 
+![CareSplit home](docs/screenshots/desktop-home.png)
+
 Families fund a clinic-confirmed bill together, one agreed instalment at a time. Soroban escrow pays the fixed clinic address only after full funding, clinic confirmation and organiser approval.
 
 Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail). Stellar Testnet only. CAREUSD is an unbacked test asset with no cash value. The demo clinic is not a real provider.
 
+**Public repository:** [github.com/Agozie180/CareSplit](https://github.com/Agozie180/CareSplit) · MIT license.
+
+**Quick links:** [How to run](#judge-quickstart) · [Live Testnet evidence](#live-testnet-evidence) · [Money rules](#money-rules-and-state-machine) · [Developer verification](docs/DEVELOPER-VERIFICATION.md) · [Judge walkthrough](docs/DEMO.md)
+
 For independent source, artifact and Testnet checks, follow [Developer verification](docs/DEVELOPER-VERIFICATION.md). `npm run verify:local` checks source/build and the bundled artifact; `npm run verify:deployment` inspects the deployed WASM and seed plan without a signer.
+
+## Why CareSplit
+
+Family medical fundraising usually sends pooled money to one organiser's account. Contributors have to trust that person to pay the clinic, and clinics have no on-chain proof that a promised instalment is funded. CareSplit closes that gap with a small, non-custodial Soroban escrow:
+
+- **Clinic-first consent.** A plan starts `PendingClinic`; nobody can contribute until the clinic wallet accepts the bill.
+- **One milestone at a time.** Only the current instalment can be funded. Release requires full funding, clinic confirmation **and** organiser approval, and pays only the immutable clinic address.
+- **No organiser withdrawal path.** There is no admin key, no lending, no interest, no yield and no hidden fee. Anyone can execute an already-authorised release so a stalled organiser cannot block a completed milestone.
+- **Contributors keep their exit.** After cancellation or expiry each contributor signs to reclaim exactly their own unreleased money, once, with released funds excluded.
+- **Bounded edge cases.** One clinic-proposed top-up requires organiser approval of the new total; a dispute pause clears approvals and requires a clinic response before the organiser can resume.
+
+## What is real and what is mocked
+
+| Part | Status |
+| --- | --- |
+| Soroban escrow contract | Real Rust source, 32 native tests, deployed on Stellar Testnet; bundled WASM matches deployed bytes |
+| Frontend and local API | Real React app, Node server, SQLite receipt indexer; runs locally from this repo |
+| Stellar transactions | Real Testnet transactions submitted through generated local demo identities or a connected wallet |
+| CAREUSD | Unbacked Testnet asset with no cash value, not USDC, dollars or naira |
+| Clinic | Synthetic demo provider; no real clinic partnership or pilot is claimed |
+| Wallet integration | Freighter/Varial API; automated test uses a test-only messaging bridge with real signatures, not the installed extension UI |
+| Hosting | Local judge demo only; there is no public hosted app URL |
+| Independent audit | Not performed; see [Verification](docs/VERIFICATION.md) for boundaries |
 
 ## Nigeria context
 
@@ -28,6 +57,10 @@ After setup, `npm start` starts the production frontend, HTTP API and receipt in
 On this Windows checkout, `./scripts/run.ps1 start` automatically selects the project-local Node 26.15.0 runtime. `./scripts/run.ps1 judge` runs the complete setup with that runtime. `.node-version` selects it for Node version managers on other machines.
 
 The bundled [WASM](artifacts/caresplit.wasm) has SHA-256 `ff7ed2684167cb0ae75a347c2273e956edc85747d1d71f3afe169e033b837008`. The seed script checks this checksum. Build instructions from Rust source appear below. Rerunning seed reuses matching local identities and contract, tops up demo balances, and creates a fresh pending plan. `npm run seed -- --redeploy` requests a fresh contract.
+
+| Mobile plan | Mobile payment receipt |
+| --- | --- |
+| ![Mobile plan](docs/screenshots/mobile-pending.png) | ![Mobile payment receipt](docs/screenshots/mobile-payment-receipt.png) |
 
 Public configuration is in [deployment.json](public/deployment.json). Generated keys stay in ignored `.secrets/`; durable local history and request status stay in ignored `.data/`. Keep both out of source control. Never host the local signer publicly. The demo action API accepts only loopback clients.
 
@@ -121,4 +154,4 @@ USDC denomination and clinic payout to naira are future work. No real provider p
 2. An installed-wallet usability run plus network interruption/recovery and longer-lived event history.
 3. A verified Nigerian clinic pilot with a lawful stablecoin-to-naira payout partner and explicit privacy responsibilities.
 
-[Hackathon research](docs/HACKATHON.md). The GitHub repository is private at the owner's request. Hosting, DoraHacks registration/submission and a demo video remain external submission work. MIT license; dependencies retain their licenses.
+[Hackathon research](docs/HACKATHON.md). Source is public at [github.com/Agozie180/CareSplit](https://github.com/Agozie180/CareSplit). A public hosted demo URL and demo video are not included; the local judge setup is the runnable delivery. MIT license; dependencies retain their licenses.

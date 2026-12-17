@@ -27,7 +27,7 @@ export function item(value, due, label) {
   };
   return xdr.ScVal.scvMap(
     Object.entries(fields)
-      .sort(([a], [b]) => a.localeCompare(b))
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
       .map(([k, v]) => new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol(k), val: v })),
   );
 }

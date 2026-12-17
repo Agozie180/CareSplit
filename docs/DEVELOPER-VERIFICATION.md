@@ -1,6 +1,6 @@
 # Verify CareSplit independently
 
-This guide separates local source checks, read-only deployment inspection and fresh Testnet transactions. A collaborator with access to the private repository can reproduce every command. No supplied wallet, private key or trust in screenshots is required for the local demo.
+This guide separates local source checks, read-only deployment inspection and fresh Testnet transactions. Anyone can reproduce every command from the public repository. No supplied wallet, private key or trust in screenshots is required for the local demo.
 
 ## 1. Clean checkout and local checks
 

@@ -23,6 +23,8 @@ demoApi().configureServer({
 });
 const enabled = process.env.CARESPLIT_DEMO !== '0' && existsSync('.secrets/demo.json');
 const buckets = new Map();
+const loopback = (req) =>
+  ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress || '');
 let mintQueue = Promise.resolve();
 const serialMint = (fn) => {
   const next = mintQueue.then(fn);
@@ -135,7 +137,14 @@ export async function apiHandler(req, res) {
         signal: AbortSignal.timeout(15000),
       });
       if (response.status === 404)
-        return reply({ exists: false, xlm: '0', balance: '0', trustline: false });
+        return reply({
+          exists: false,
+          xlm: '0',
+          balance: '0',
+          trustline: false,
+          issuer: d.issuer,
+          asset: d.asset,
+        });
       if (!response.ok) throw new Error('Account lookup is unavailable. Try again.');
       const account = await response.json();
       const line = account.balances.find(
@@ -151,6 +160,8 @@ export async function apiHandler(req, res) {
       });
     }
     if (req.method === 'POST' && url.pathname === '/faucet') {
+      if (!loopback(req))
+        return reply({ error: 'The test faucet is available on this computer only.' }, 403);
       const data = await body(req);
       if (!StrKey.isValidEd25519PublicKey(data.address))
         throw new Error('Invalid Stellar account.');

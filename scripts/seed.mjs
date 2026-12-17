@@ -9,7 +9,24 @@ import {
   nativeToScVal,
   xdr,
 } from '@stellar/stellar-sdk';
-import { NETWORK, server, submit, invoke, item, addr, amount, u64, json } from './chain.mjs';
+import { NETWORK, server, submit, invoke, read, item, addr, amount, u64, json } from './chain.mjs';
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function requestWithRetry(label, url) {
+  let last;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(25000) });
+      if (res.ok || res.status === 400 || res.status === 404) return res;
+      last = new Error(`${label} returned HTTP ${res.status}`);
+    } catch (e) {
+      last = e;
+    }
+    if (attempt < 3) await sleep(1000 * 2 ** attempt);
+  }
+  throw new Error(
+    `Could not reach ${label} after 4 attempts: ${last?.message || 'network error'}`,
+  );
+}
 const wasm = await readFile(process.env.CARESPLIT_WASM || 'artifacts/caresplit.wasm');
 const wasmHash = createHash('sha256').update(wasm).digest('hex');
 if (
@@ -33,11 +50,25 @@ const keys = Object.fromEntries(
   Object.entries(secrets).map(([r, s]) => [r, Keypair.fromSecret(s)]),
 );
 for (const [role, key] of Object.entries(keys)) {
-  try {
-    await server.getAccount(key.publicKey());
-  } catch {
-    const res = await fetch(`https://friendbot.stellar.org?addr=${key.publicKey()}`);
-    if (!res.ok) throw new Error(`Friendbot failed for ${role}: ${res.status}`);
+  let exists = false;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await server.getAccount(key.publicKey());
+      exists = true;
+      break;
+    } catch {
+      if (attempt < 2) await sleep(1000 * 2 ** attempt);
+    }
+  }
+  if (!exists) {
+    const res = await requestWithRetry(
+      'Friendbot',
+      `https://friendbot.stellar.org?addr=${key.publicKey()}`,
+    );
+    if (!res.ok)
+      throw new Error(
+        `Friendbot could not fund ${role} (${key.publicKey()}): HTTP ${res.status}. Testnet may be rate-limiting; wait a minute and rerun npm run seed.`,
+      );
   }
   console.log(`Testnet identity ready: ${role} ${key.publicKey()}`);
 }
@@ -53,7 +84,11 @@ async function classic(key, operation) {
   );
 }
 for (const role of ['organiser', 'clinic', 'auntie', 'uncle']) {
-  const r = await fetch(`https://horizon-testnet.stellar.org/accounts/${keys[role].publicKey()}`);
+  const r = await requestWithRetry(
+    'Horizon Testnet',
+    `https://horizon-testnet.stellar.org/accounts/${keys[role].publicKey()}`,
+  );
+  if (!r.ok) throw new Error(`Horizon account lookup failed for ${role}: HTTP ${r.status}`);
   const account = await r.json();
   if (
     !account.balances?.some(
@@ -97,11 +132,18 @@ let deployment;
 try {
   deployment = JSON.parse(await readFile('public/deployment.json', 'utf8'));
   if (
+    deployment.network !== 'TESTNET' ||
+    !/^C[A-Z2-7]{55}$/.test(deployment.contract || '') ||
     deployment.token !== token ||
     deployment.wasmHash !== wasmHash ||
     process.argv.includes('--redeploy')
   )
     throw new Error('asset changed');
+  try {
+    await read(keys.organiser.publicKey(), deployment.contract, 'plan', [u64(deployment.planId)]);
+  } catch {
+    throw new Error('deployed contract or seed plan is unavailable');
+  }
 } catch {
   console.log('Deploying verified CareSplit WASM to TESTNET…');
   const upload = await deployOperation(Operation.uploadContractWasm({ wasm }));

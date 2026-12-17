@@ -7,7 +7,7 @@ Reviewed December 15, 2026. Primary sources:
 - [Resources](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/resources)
 - [Ideas](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/ideas)
 
-The Details, Rules, Resources and Ideas tabs were fetched and read in full; plain-text snapshots are in `research/`. Ideas are optional inspiration, not additional eligibility rules. The listed frequently built categories include mixers, paywalls, agent marketplaces and common games; CareSplit follows its own care-payment problem. No registration or submission has been made.
+The Details, Rules, Resources and Ideas tabs were fetched and read in full; plain-text snapshots are in `research/`. Ideas are optional inspiration, not additional eligibility rules. The listed frequently built categories include mixers, paywalls, agent marketplaces and common games; CareSplit follows its own care-payment problem.
 
 ## What judges need
 
@@ -43,4 +43,4 @@ SDK 28+ requires `stellar contract build`, not a bare WASM cargo build, because 
 
 ## Submission work still external to the local product
 
-Source is at https://github.com/Agozie180/CareSplit and is private at the owner's request. The rules require publicly accessible source for judging; repository visibility must be addressed before submission. No hosted app URL exists yet. Local demo signer keys must never be published.
+Source is public at https://github.com/Agozie180/CareSplit, satisfying the rules' publicly accessible source requirement. No hosted app URL exists yet; the local judge demo is the runnable delivery. Local demo signer keys must never be published.

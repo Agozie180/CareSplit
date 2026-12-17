@@ -4,6 +4,22 @@ import react from '@vitejs/plugin-react';
 import { apiPlugin } from './scripts/api.mjs';
 export default defineConfig({
   plugins: [react(), apiPlugin()],
-  server: { host: '127.0.0.1', port: 5173, strictPort: true },
+  server: {
+    host: '127.0.0.1',
+    port: 5173,
+    strictPort: true,
+    fs: {
+      deny: [
+        '.env',
+        '.env.*',
+        '*.{crt,pem,key}',
+        '**/.git/**',
+        '**/.secrets/**',
+        '**/.data/**',
+        '**/tools/**',
+        '**/target/**',
+      ],
+    },
+  },
   build: { chunkSizeWarningLimit: 1800 },
 });

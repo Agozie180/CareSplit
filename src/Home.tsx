@@ -129,7 +129,9 @@ export default function Home() {
               </strong>
               <p>
                 {preview
-                  ? `${money(preview.schedule[preview.current]?.funded)} funded`
+                  ? preview.schedule[preview.current]
+                    ? `${money(preview.schedule[preview.current].funded)} funded`
+                    : 'Every instalment released'
                   : 'Live state from Stellar Testnet'}
               </p>
               <span className="visual-rule">Full funding + both approvals</span>
@@ -254,8 +256,8 @@ export default function Home() {
         <details className="developer-checks">
           <summary>Developer verification</summary>
           <p>
-            Inspect the deployed contract and reproduce the checks from source. The repository is
-            private; reviewers need access.
+            Inspect the deployed contract and reproduce the checks from the public source
+            repository.
           </p>
           <code>
             npm ci
@@ -300,6 +302,13 @@ export default function Home() {
           CareSplit.
         </a>
         <span>Stellar Testnet</span>
+        <a
+          href="https://github.com/Agozie180/CareSplit"
+          target="_blank"
+          rel="noreferrer"
+        >
+          GitHub source
+        </a>
         <a
           href="https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail"
           target="_blank"

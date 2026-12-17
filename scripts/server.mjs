@@ -11,7 +11,13 @@ const mime = {
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.ico': 'image/x-icon',
   '.webmanifest': 'application/manifest+json',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.ttf': 'font/ttf',
+  '.txt': 'text/plain; charset=utf-8',
+  '.map': 'application/json',
 };
 const app = createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -20,7 +26,7 @@ const app = createServer(async (req, res) => {
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://soroban-testnet.stellar.org https://horizon-testnet.stellar.org https://friendbot.stellar.org; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://soroban-testnet.stellar.org https://horizon-testnet.stellar.org https://friendbot.stellar.org; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
   );
   try {
     const url = new URL(req.url, 'http://localhost');
@@ -65,6 +71,14 @@ const app = createServer(async (req, res) => {
 });
 const port = Number(process.env.PORT || 5173),
   host = process.env.HOST || '127.0.0.1';
+app.on('error', (e) => {
+  if (e.code === 'EADDRINUSE')
+    console.error(
+      `Port ${port} is already in use. Stop the other server or set PORT to a free port, then run npm start again.`,
+    );
+  else console.error('CareSplit server error:', e.message);
+  process.exit(1);
+});
 app.listen(port, host, () =>
   console.log(`CareSplit production server · TESTNET · http://${host}:${port}`),
 );

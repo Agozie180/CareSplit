@@ -1,8 +1,10 @@
 # Verification report
 
-Updated December 16, 2026. All network writes use Stellar Testnet. No mainnet transaction was submitted.
+Updated December 17, 2026. All network writes use Stellar Testnet. No mainnet transaction was submitted.
 
 December 16 visual and developer-verification update: the app uses bundled Geist fonts, a pale green palette, dark actions, a bill illustration using live demo state and a sidebar workspace. The new `verify:local` command passed TypeScript, lint, production build and five offline checks. `verify:deployment` passed 16 read-only Testnet checks, including byte identity between deployed and bundled WASM, the configured token and the seed bill. A deliberately altered checksum was rejected with nonzero exit. Follow [Developer verification](DEVELOPER-VERIFICATION.md) to reproduce these checks; local reports are saved in `.data/review/`.
+
+December 17 audit hardening: public-source links and statements are consistent throughout the app and docs; README embeds mobile screenshots and documents the public repository and run command; Soroban ScMap construction is sorted deterministically; plan-number URLs with leading zeros normalize to the canonical numeric ID; failed/pending demo request replays return accurate states; the token faucet is restricted to loopback clients; the CSP no longer allows unused remote font origins; the Vite dev server denies reads of secret/runtime paths; seeding validates the deployed plan, retries Friendbot/Horizon and redeploys when the contract is unavailable; indexer startup handles missing seed ledgers; and expired/closed plan totals and warnings are shown accurately. Re-ran `cargo fmt --check`, 32 Rust tests, `npm run verify:local`, `npm run verify:deployment` (16 live checks), `npm audit` (0 vulnerabilities) and the full 11-scenario Playwright suite (5.2 minutes). After the final UI/CSP/sort edits, the accessibility and service scenarios were re-run (3 passed). Evidence JSON and screenshots were regenerated from the December 17 runs.
 
 ## Deployment
 
@@ -81,7 +83,7 @@ The first December 16 visual suite passed 10 of 11 tests; the wallet test still 
 - Independent audit, property fuzzing, malicious token behavior, issuer freeze/clawback recovery, archive restoration or long-term keeper operations.
 - Exhaustive network crash/rebroadcast behavior; unresolved requests remain pending conservatively. Receipt history after RPC retention gaps is visibly incomplete.
 - Docker execution: configuration exists, but the local Docker daemon is unavailable.
-- Public hosting and DoraHacks submission. Local judge setup is the runnable delivery. [Source repository](https://github.com/Agozie180/CareSplit) is private at the owner's request; GitHub CI is configured separately from the checks run on this Windows machine.
+- Public hosting. Local judge setup is the runnable delivery. [Source repository](https://github.com/Agozie180/CareSplit) is public; GitHub CI is configured separately from the checks run on this Windows machine.
 - Passkeys, sponsored fees, CCTP, WhatsApp reminders and a real clinic pilot.
 
 ## Next three improvements

@@ -26,8 +26,15 @@ export function syncEvents(d) {
     const previous = db.prepare('SELECT * FROM sync WHERE contract=?').get(d.contract);
     let start = previous ? previous.ledger + 1 : d.startLedger;
     if (!start) {
-      const tx = await server.getTransaction(d.seedTransactions[0].hash);
-      start = tx.ledger || health.oldestLedger;
+      const seedHash = d.seedTransactions?.[0]?.hash;
+      if (seedHash) {
+        try {
+          const tx = await server.getTransaction(seedHash);
+          start = tx.ledger || health.oldestLedger;
+        } catch {
+          start = health.oldestLedger;
+        }
+      } else start = health.oldestLedger;
     }
     const gap = start < health.oldestLedger;
     start = Math.max(start, health.oldestLedger);

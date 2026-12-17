@@ -49,6 +49,8 @@ const roleNames: Record<Role, string> = {
   uncle: 'Uncle Emeka · contributor',
 };
 const initialParams = new URLSearchParams(location.search);
+const normalizePlanId = (raw: string) => (/^\d+$/.test(raw) ? raw.replace(/^0+(?=\d)/, '') : raw);
+const initialPlanId = normalizePlanId(initialParams.get('plan') || '');
 const metaFromLink = (): Metadata => ({
   nickname: (initialParams.get('nickname') || 'Family').slice(0, 40),
   clinicName: (initialParams.get('clinic') || 'Clinic name unavailable').slice(0, 100),
@@ -59,7 +61,17 @@ const timestamp = (s: string) => Math.floor(new Date(`${s}T23:59:00Z`).getTime()
 const cachedReceipts = (key: string): Receipt[] => {
   try {
     const saved = JSON.parse(localStorage.getItem(key) || '[]');
-    return Array.isArray(saved) ? saved : [];
+    return Array.isArray(saved)
+      ? saved.filter(
+          (r): r is Receipt =>
+            !!r &&
+            typeof r === 'object' &&
+            typeof r.action === 'string' &&
+            typeof r.planId === 'string' &&
+            typeof r.hash === 'string' &&
+            typeof r.at === 'string',
+        )
+      : [];
   } catch {
     return [];
   }
@@ -67,7 +79,7 @@ const cachedReceipts = (key: string): Receipt[] => {
 export default function App() {
   const [deployment, setDeployment] = useState<Deployment | null>(null),
     [plan, setPlan] = useState<Plan | null>(null);
-  const [id, setId] = useState(initialParams.get('plan') || ''),
+  const [id, setId] = useState(initialPlanId),
     [meta, setMeta] = useState<Metadata>(metaFromLink);
   const [view, setView] = useState<View>(initialParams.has('new') ? 'organiser' : 'family'),
     [role, setRole] = useState<Role>('auntie'),
@@ -114,8 +126,8 @@ export default function App() {
         setDeployment(d);
         setDemoEnabled(d.demoEnabled);
         if (!d.demoEnabled) setMode('wallet');
-        if (!initialParams.has('plan')) setId(d.planId);
-        if ((initialParams.get('plan') ?? d.planId) === d.planId)
+        if (!initialPlanId) setId(d.planId);
+        if ((initialPlanId || d.planId) === d.planId)
           setMeta({
             nickname: initialParams.get('nickname')?.slice(0, 40) || d.demo.nickname,
             clinicName: initialParams.get('clinic')?.slice(0, 100) || d.demo.clinicName,
@@ -293,6 +305,7 @@ export default function App() {
   const released =
     plan?.schedule.filter((x) => x.released).reduce((n, x) => n + BigInt(x.amount), 0n) ?? 0n;
   const held = totalFunded - released - BigInt(plan?.refunded ?? 0);
+  const clinicPending = terminal ? 0n : BigInt(plan?.total ?? 0) - released;
   const shareText = `Help fund ${meta.nickname}'s care at ${meta.clinicName}. Contribute to one agreed stage at a time. Money is paid to the clinic only when the stage is fully funded, the clinic confirms it, and the organiser approves. ${shareUrl()} (Stellar Testnet demo; test tokens only.)`;
   const canPay = state === 'Active' && !expired && remaining > 0n;
   return (
@@ -599,7 +612,8 @@ export default function App() {
                           </span>
                           <span>
                             <i className="dot amber" />
-                            {money(held)} held for care
+                            {money(held > 0n ? held : 0n)}{' '}
+                            {terminal ? 'unreleased / refundable' : 'held for care'}
                           </span>
                         </div>
                       </section>
@@ -840,9 +854,9 @@ export default function App() {
                                   </strong>
                                 </span>
                                 <span>
-                                  Pending
+                                  {terminal ? 'Closed' : 'Pending'}
                                   <strong>
-                                    {money(BigInt(plan.total) - released)} {asset}
+                                    {money(clinicPending)} {asset}
                                   </strong>
                                 </span>
                               </div>
@@ -1057,6 +1071,12 @@ export default function App() {
                           <div className="inline-note">
                             The clinic needs to accept the bill first. Contributions are blocked
                             until then.
+                          </div>
+                        )}
+                        {expired && !['Completed', 'Cancelled', 'Expired'].includes(state) && (
+                          <div className="inline-note warning">
+                            This plan passed its expiry date. Contributions and releases are closed.
+                            Contributors can claim their own unreleased funds.
                           </div>
                         )}
                         {behind && (
@@ -1575,11 +1595,18 @@ function CreateForm({
           Clinic Stellar address
           <input
             required
+            readOnly={demo}
             value={clinic}
             onChange={(e) => setClinic(e.target.value)}
             spellCheck={false}
           />
         </label>
+        {demo && (
+          <p className="helper">
+            Demo plans use the configured demo clinic wallet so the clinic workspace can accept the
+            bill.
+          </p>
+        )}
         <div className="two-fields">
           <label>
             Total ({deployment.asset})

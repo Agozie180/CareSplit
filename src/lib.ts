@@ -72,10 +72,22 @@ export interface PendingPayment {
   requestId?: string;
 }
 const pendingKey = 'caresplit-pending';
+const isPendingPayment = (value: unknown): value is PendingPayment => {
+  if (!value || typeof value !== 'object') return false;
+  const p = value as Record<string, unknown>;
+  return (
+    typeof p.hash === 'string' &&
+    typeof p.action === 'string' &&
+    typeof p.planId === 'string' &&
+    typeof p.at === 'string' &&
+    typeof p.address === 'string' &&
+    ['submitted', 'confirmed', 'failed'].includes(String(p.status))
+  );
+};
 export const pendingPayments = (): PendingPayment[] => {
   try {
     const saved = JSON.parse(localStorage.getItem(pendingKey) || '[]');
-    return Array.isArray(saved) ? saved : [];
+    return Array.isArray(saved) ? saved.filter(isPendingPayment) : [];
   } catch {
     return [];
   }
@@ -276,10 +288,14 @@ async function view(source: string, contract: string, method: string, args: xdr.
 }
 export async function getPlan(d: Deployment, id: string): Promise<Plan> {
   const result = await view(d.roles.organiser, d.contract, 'plan', [u64(id)]);
-  const raw = plain<Omit<Plan, 'topup'> & { topup: Item[] }>(result);
+  const raw = plain<Omit<Plan, 'invoice_hash' | 'topup'> & { invoice_hash: unknown; topup: Item[] }>(
+    result,
+  );
+  const bytes = result.invoice_hash as Uint8Array | Record<string, number>;
   return {
     ...raw,
-    invoice_hash: new Uint8Array(Object.values(result.invoice_hash)),
+    invoice_hash:
+      bytes instanceof Uint8Array ? bytes : new Uint8Array(Object.values(bytes ?? {})),
     topup: raw.topup[0] ?? null,
   };
 }
@@ -297,9 +313,9 @@ function item(x: Payload): xdr.ScVal {
     released: nativeToScVal(false),
   };
   return xdr.ScVal.scvMap(
-    Object.entries(fields).map(
-      ([k, v]) => new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol(k), val: v }),
-    ),
+    Object.entries(fields)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([k, v]) => new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol(k), val: v })),
   );
 }
 export async function action(
@@ -457,6 +473,7 @@ export function friendly(error: unknown): string {
     '11': 'You have no unclaimed refund on this plan.',
     '12': 'This plan has not expired yet.',
     '13': 'This plan already used its one top-up proposal.',
+    '14': 'This amount would overflow the supported total.',
     '15': 'This plan has expired. Unreleased contributions can be refunded.',
     '16': 'The clinic must respond before the organiser can resume release.',
   };
